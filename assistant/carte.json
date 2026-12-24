@@ -1,0 +1,1631 @@
+{
+ "plats": [
+  {
+   "id": "A",
+   "fr": "Menu A",
+   "zh": "2个蔬菜春卷 + 海藻沙拉或煎蛋 + 面或饭",
+   "rayon": "menus"
+  },
+  {
+   "id": "B",
+   "fr": "Menu B",
+   "zh": "2个鸡肉春卷或海藻沙拉 + 脆皮鸡/焦糖猪肉/叉烧 + 面或饭",
+   "rayon": "menus"
+  },
+  {
+   "id": "C",
+   "fr": "Menu C",
+   "zh": "脆皮鸡 + 焦糖猪肉/叉烧/2个虾卷 + 面或饭",
+   "rayon": "menus"
+  },
+  {
+   "id": "D",
+   "fr": "Menu D",
+   "zh": "脆皮鸡或焦糖猪肉或叉烧 + 面或饭",
+   "rayon": "menus"
+  },
+  {
+   "id": "F",
+   "fr": "Menu F",
+   "zh": "3个鸡肉春卷 或 3个蔬菜春卷 或3个饺子或2个虾卷 + 面或饭",
+   "rayon": "menus"
+  },
+  {
+   "id": "loclac",
+   "fr": "Loc Lac",
+   "zh": "越式铁板牛肉饭",
+   "rayon": "plats",
+   "options": [
+    {
+     "key": "egg",
+     "fr": "Œuf",
+     "zh": "加蛋选项",
+     "choix": [
+      {
+       "v": "avec_egg",
+       "fr": "Avec œuf (+1€)",
+       "zh": "加蛋 (+1€)"
+      },
+      {
+       "v": "sans_egg",
+       "fr": "Sans œuf",
+       "zh": "不加蛋"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "curry",
+   "fr": "Curry Cheese Poulet Croustillant",
+   "zh": "咖喱芝士脆皮鸡",
+   "rayon": "plats"
+  },
+  {
+   "id": "soupe",
+   "fr": "Soupe de Raviolis",
+   "zh": "抄手汤",
+   "rayon": "plats",
+   "options": [
+    {
+     "key": "piquant",
+     "fr": "Niveau de piquant",
+     "zh": "辣度",
+     "choix": [
+      {
+       "v": "piquant",
+       "fr": "Piquant",
+       "zh": "辣"
+      },
+      {
+       "v": "non_piquant",
+       "fr": "Non piquant",
+       "zh": "不辣"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "citron",
+   "fr": "Poulet Citronnelle",
+   "zh": "香茅鸡",
+   "rayon": "plats"
+  },
+  {
+   "id": "bm-poulet",
+   "fr": "Banh Mi Poulet",
+   "zh": "鸡肉越南法棍 · 加珍珠奶茶套餐 11€",
+   "rayon": "banhMi",
+   "options": [
+    {
+     "key": "spice",
+     "fr": "Piquant",
+     "zh": "辣度",
+     "choix": [
+      {
+       "v": "piquant",
+       "fr": "Piquant",
+       "zh": "辣"
+      },
+      {
+       "v": "non_piquant",
+       "fr": "Non piquant",
+       "zh": "不辣"
+      }
+     ]
+    },
+    {
+     "key": "coriandre",
+     "fr": "Coriandre",
+     "zh": "香菜",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec coriandre",
+       "zh": "加香菜"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans coriandre",
+       "zh": "不加香菜"
+      }
+     ]
+    },
+    {
+     "key": "mayo",
+     "fr": "Mayonnaise",
+     "zh": "蛋黄酱",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec mayonnaise",
+       "zh": "加蛋黄酱"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans mayonnaise",
+       "zh": "不加蛋黄酱"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_addon",
+     "fr": "Bubble Tea (optionnel)",
+     "zh": "珍珠奶茶 (可选)",
+     "choix": [
+      {
+       "v": "no",
+       "fr": "Non",
+       "zh": "不加"
+      },
+      {
+       "v": "yes",
+       "fr": "Oui (formule 11,00€)",
+       "zh": "加 (套餐 11€)"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_flavor",
+     "fr": "Parfum du Bubble Tea",
+     "zh": "珍珠奶茶口味",
+     "choix": [
+      {
+       "v": "bt_coco",
+       "fr": "Coco (thé au lait)",
+       "zh": "椰子奶茶"
+      },
+      {
+       "v": "bt_mangue_lait",
+       "fr": "Mangue (thé au lait)",
+       "zh": "芒果奶茶"
+      },
+      {
+       "v": "bt_fraise_lait",
+       "fr": "Fraise (thé au lait)",
+       "zh": "草莓奶茶"
+      },
+      {
+       "v": "bt_taro",
+       "fr": "Taro (thé au lait)",
+       "zh": "芋头奶茶"
+      },
+      {
+       "v": "bt_citron",
+       "fr": "Citron (thé aux fruits)",
+       "zh": "柠檬果茶"
+      },
+      {
+       "v": "bt_mangue_fruit",
+       "fr": "Mangue (thé aux fruits)",
+       "zh": "芒果果茶"
+      },
+      {
+       "v": "bt_fraise_fruit",
+       "fr": "Fraise (thé aux fruits)",
+       "zh": "草莓果茶"
+      },
+      {
+       "v": "bt_passion",
+       "fr": "Fruit de la passion (thé aux fruits)",
+       "zh": "百香果果茶"
+      },
+      {
+       "v": "bt_litchi",
+       "fr": "Litchi (thé aux fruits)",
+       "zh": "荔枝果茶"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_ice",
+     "fr": "Glaçons (Bubble Tea)",
+     "zh": "珍珠奶茶冰度",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bm-boeuf",
+   "fr": "Banh Mi Boeuf",
+   "zh": "牛肉越南法棍 · 加珍珠奶茶套餐 11€",
+   "rayon": "banhMi",
+   "options": [
+    {
+     "key": "spice",
+     "fr": "Piquant",
+     "zh": "辣度",
+     "choix": [
+      {
+       "v": "piquant",
+       "fr": "Piquant",
+       "zh": "辣"
+      },
+      {
+       "v": "non_piquant",
+       "fr": "Non piquant",
+       "zh": "不辣"
+      }
+     ]
+    },
+    {
+     "key": "coriandre",
+     "fr": "Coriandre",
+     "zh": "香菜",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec coriandre",
+       "zh": "加香菜"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans coriandre",
+       "zh": "不加香菜"
+      }
+     ]
+    },
+    {
+     "key": "mayo",
+     "fr": "Mayonnaise",
+     "zh": "蛋黄酱",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec mayonnaise",
+       "zh": "加蛋黄酱"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans mayonnaise",
+       "zh": "不加蛋黄酱"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_addon",
+     "fr": "Bubble Tea (optionnel)",
+     "zh": "珍珠奶茶 (可选)",
+     "choix": [
+      {
+       "v": "no",
+       "fr": "Non",
+       "zh": "不加"
+      },
+      {
+       "v": "yes",
+       "fr": "Oui (formule 11,00€)",
+       "zh": "加 (套餐 11€)"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_flavor",
+     "fr": "Parfum du Bubble Tea",
+     "zh": "珍珠奶茶口味",
+     "choix": [
+      {
+       "v": "bt_coco",
+       "fr": "Coco (thé au lait)",
+       "zh": "椰子奶茶"
+      },
+      {
+       "v": "bt_mangue_lait",
+       "fr": "Mangue (thé au lait)",
+       "zh": "芒果奶茶"
+      },
+      {
+       "v": "bt_fraise_lait",
+       "fr": "Fraise (thé au lait)",
+       "zh": "草莓奶茶"
+      },
+      {
+       "v": "bt_taro",
+       "fr": "Taro (thé au lait)",
+       "zh": "芋头奶茶"
+      },
+      {
+       "v": "bt_citron",
+       "fr": "Citron (thé aux fruits)",
+       "zh": "柠檬果茶"
+      },
+      {
+       "v": "bt_mangue_fruit",
+       "fr": "Mangue (thé aux fruits)",
+       "zh": "芒果果茶"
+      },
+      {
+       "v": "bt_fraise_fruit",
+       "fr": "Fraise (thé aux fruits)",
+       "zh": "草莓果茶"
+      },
+      {
+       "v": "bt_passion",
+       "fr": "Fruit de la passion (thé aux fruits)",
+       "zh": "百香果果茶"
+      },
+      {
+       "v": "bt_litchi",
+       "fr": "Litchi (thé aux fruits)",
+       "zh": "荔枝果茶"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_ice",
+     "fr": "Glaçons (Bubble Tea)",
+     "zh": "珍珠奶茶冰度",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bm-veg",
+   "fr": "Banh Mi Végétarien",
+   "zh": "素越南法棍 · 加珍珠奶茶套餐 11€",
+   "rayon": "banhMi",
+   "options": [
+    {
+     "key": "spice",
+     "fr": "Piquant",
+     "zh": "辣度",
+     "choix": [
+      {
+       "v": "piquant",
+       "fr": "Piquant",
+       "zh": "辣"
+      },
+      {
+       "v": "non_piquant",
+       "fr": "Non piquant",
+       "zh": "不辣"
+      }
+     ]
+    },
+    {
+     "key": "coriandre",
+     "fr": "Coriandre",
+     "zh": "香菜",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec coriandre",
+       "zh": "加香菜"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans coriandre",
+       "zh": "不加香菜"
+      }
+     ]
+    },
+    {
+     "key": "mayo",
+     "fr": "Mayonnaise",
+     "zh": "蛋黄酱",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec mayonnaise",
+       "zh": "加蛋黄酱"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans mayonnaise",
+       "zh": "不加蛋黄酱"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_addon",
+     "fr": "Bubble Tea (optionnel)",
+     "zh": "珍珠奶茶 (可选)",
+     "choix": [
+      {
+       "v": "no",
+       "fr": "Non",
+       "zh": "不加"
+      },
+      {
+       "v": "yes",
+       "fr": "Oui (formule 11,00€)",
+       "zh": "加 (套餐 11€)"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_flavor",
+     "fr": "Parfum du Bubble Tea",
+     "zh": "珍珠奶茶口味",
+     "choix": [
+      {
+       "v": "bt_coco",
+       "fr": "Coco (thé au lait)",
+       "zh": "椰子奶茶"
+      },
+      {
+       "v": "bt_mangue_lait",
+       "fr": "Mangue (thé au lait)",
+       "zh": "芒果奶茶"
+      },
+      {
+       "v": "bt_fraise_lait",
+       "fr": "Fraise (thé au lait)",
+       "zh": "草莓奶茶"
+      },
+      {
+       "v": "bt_taro",
+       "fr": "Taro (thé au lait)",
+       "zh": "芋头奶茶"
+      },
+      {
+       "v": "bt_citron",
+       "fr": "Citron (thé aux fruits)",
+       "zh": "柠檬果茶"
+      },
+      {
+       "v": "bt_mangue_fruit",
+       "fr": "Mangue (thé aux fruits)",
+       "zh": "芒果果茶"
+      },
+      {
+       "v": "bt_fraise_fruit",
+       "fr": "Fraise (thé aux fruits)",
+       "zh": "草莓果茶"
+      },
+      {
+       "v": "bt_passion",
+       "fr": "Fruit de la passion (thé aux fruits)",
+       "zh": "百香果果茶"
+      },
+      {
+       "v": "bt_litchi",
+       "fr": "Litchi (thé aux fruits)",
+       "zh": "荔枝果茶"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_ice",
+     "fr": "Glaçons (Bubble Tea)",
+     "zh": "珍珠奶茶冰度",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bm-poulet-croustillant",
+   "fr": "Banh Mi Poulet Croustillant",
+   "zh": "脆皮鸡越南法棍 · 加珍珠奶茶套餐 11,40€",
+   "rayon": "banhMi",
+   "options": [
+    {
+     "key": "spice",
+     "fr": "Piquant",
+     "zh": "辣度",
+     "choix": [
+      {
+       "v": "piquant",
+       "fr": "Piquant",
+       "zh": "辣"
+      },
+      {
+       "v": "non_piquant",
+       "fr": "Non piquant",
+       "zh": "不辣"
+      }
+     ]
+    },
+    {
+     "key": "coriandre",
+     "fr": "Coriandre",
+     "zh": "香菜",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec coriandre",
+       "zh": "加香菜"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans coriandre",
+       "zh": "不加香菜"
+      }
+     ]
+    },
+    {
+     "key": "mayo",
+     "fr": "Mayonnaise",
+     "zh": "蛋黄酱",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec mayonnaise",
+       "zh": "加蛋黄酱"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans mayonnaise",
+       "zh": "不加蛋黄酱"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_addon",
+     "fr": "Bubble Tea (optionnel)",
+     "zh": "珍珠奶茶 (可选)",
+     "choix": [
+      {
+       "v": "no",
+       "fr": "Non",
+       "zh": "不加"
+      },
+      {
+       "v": "yes",
+       "fr": "Oui (formule 11,40€)",
+       "zh": "加 (套餐 11,40€)"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_flavor",
+     "fr": "Parfum du Bubble Tea",
+     "zh": "珍珠奶茶口味",
+     "choix": [
+      {
+       "v": "bt_coco",
+       "fr": "Coco (thé au lait)",
+       "zh": "椰子奶茶"
+      },
+      {
+       "v": "bt_mangue_lait",
+       "fr": "Mangue (thé au lait)",
+       "zh": "芒果奶茶"
+      },
+      {
+       "v": "bt_fraise_lait",
+       "fr": "Fraise (thé au lait)",
+       "zh": "草莓奶茶"
+      },
+      {
+       "v": "bt_taro",
+       "fr": "Taro (thé au lait)",
+       "zh": "芋头奶茶"
+      },
+      {
+       "v": "bt_citron",
+       "fr": "Citron (thé aux fruits)",
+       "zh": "柠檬果茶"
+      },
+      {
+       "v": "bt_mangue_fruit",
+       "fr": "Mangue (thé aux fruits)",
+       "zh": "芒果果茶"
+      },
+      {
+       "v": "bt_fraise_fruit",
+       "fr": "Fraise (thé aux fruits)",
+       "zh": "草莓果茶"
+      },
+      {
+       "v": "bt_passion",
+       "fr": "Fruit de la passion (thé aux fruits)",
+       "zh": "百香果果茶"
+      },
+      {
+       "v": "bt_litchi",
+       "fr": "Litchi (thé aux fruits)",
+       "zh": "荔枝果茶"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_ice",
+     "fr": "Glaçons (Bubble Tea)",
+     "zh": "珍珠奶茶冰度",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bm-porc-caramel",
+   "fr": "Banh Mi Porc Caramel",
+   "zh": "焦糖猪肉越南法棍 · 加珍珠奶茶套餐 11,40€",
+   "rayon": "banhMi",
+   "options": [
+    {
+     "key": "spice",
+     "fr": "Piquant",
+     "zh": "辣度",
+     "choix": [
+      {
+       "v": "piquant",
+       "fr": "Piquant",
+       "zh": "辣"
+      },
+      {
+       "v": "non_piquant",
+       "fr": "Non piquant",
+       "zh": "不辣"
+      }
+     ]
+    },
+    {
+     "key": "coriandre",
+     "fr": "Coriandre",
+     "zh": "香菜",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec coriandre",
+       "zh": "加香菜"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans coriandre",
+       "zh": "不加香菜"
+      }
+     ]
+    },
+    {
+     "key": "mayo",
+     "fr": "Mayonnaise",
+     "zh": "蛋黄酱",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec mayonnaise",
+       "zh": "加蛋黄酱"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans mayonnaise",
+       "zh": "不加蛋黄酱"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_addon",
+     "fr": "Bubble Tea (optionnel)",
+     "zh": "珍珠奶茶 (可选)",
+     "choix": [
+      {
+       "v": "no",
+       "fr": "Non",
+       "zh": "不加"
+      },
+      {
+       "v": "yes",
+       "fr": "Oui (formule 11,40€)",
+       "zh": "加 (套餐 11,40€)"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_flavor",
+     "fr": "Parfum du Bubble Tea",
+     "zh": "珍珠奶茶口味",
+     "choix": [
+      {
+       "v": "bt_coco",
+       "fr": "Coco (thé au lait)",
+       "zh": "椰子奶茶"
+      },
+      {
+       "v": "bt_mangue_lait",
+       "fr": "Mangue (thé au lait)",
+       "zh": "芒果奶茶"
+      },
+      {
+       "v": "bt_fraise_lait",
+       "fr": "Fraise (thé au lait)",
+       "zh": "草莓奶茶"
+      },
+      {
+       "v": "bt_taro",
+       "fr": "Taro (thé au lait)",
+       "zh": "芋头奶茶"
+      },
+      {
+       "v": "bt_citron",
+       "fr": "Citron (thé aux fruits)",
+       "zh": "柠檬果茶"
+      },
+      {
+       "v": "bt_mangue_fruit",
+       "fr": "Mangue (thé aux fruits)",
+       "zh": "芒果果茶"
+      },
+      {
+       "v": "bt_fraise_fruit",
+       "fr": "Fraise (thé aux fruits)",
+       "zh": "草莓果茶"
+      },
+      {
+       "v": "bt_passion",
+       "fr": "Fruit de la passion (thé aux fruits)",
+       "zh": "百香果果茶"
+      },
+      {
+       "v": "bt_litchi",
+       "fr": "Litchi (thé aux fruits)",
+       "zh": "荔枝果茶"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_ice",
+     "fr": "Glaçons (Bubble Tea)",
+     "zh": "珍珠奶茶冰度",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bm-porc-laque",
+   "fr": "Banh Mi Porc Laqué",
+   "zh": "蜜汁烧猪越南法棍 · 加珍珠奶茶套餐 11€",
+   "rayon": "banhMi",
+   "options": [
+    {
+     "key": "spice",
+     "fr": "Piquant",
+     "zh": "辣度",
+     "choix": [
+      {
+       "v": "piquant",
+       "fr": "Piquant",
+       "zh": "辣"
+      },
+      {
+       "v": "non_piquant",
+       "fr": "Non piquant",
+       "zh": "不辣"
+      }
+     ]
+    },
+    {
+     "key": "coriandre",
+     "fr": "Coriandre",
+     "zh": "香菜",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec coriandre",
+       "zh": "加香菜"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans coriandre",
+       "zh": "不加香菜"
+      }
+     ]
+    },
+    {
+     "key": "mayo",
+     "fr": "Mayonnaise",
+     "zh": "蛋黄酱",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec mayonnaise",
+       "zh": "加蛋黄酱"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans mayonnaise",
+       "zh": "不加蛋黄酱"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_addon",
+     "fr": "Bubble Tea (optionnel)",
+     "zh": "珍珠奶茶 (可选)",
+     "choix": [
+      {
+       "v": "no",
+       "fr": "Non",
+       "zh": "不加"
+      },
+      {
+       "v": "yes",
+       "fr": "Oui (formule 11,00€)",
+       "zh": "加 (套餐 11€)"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_flavor",
+     "fr": "Parfum du Bubble Tea",
+     "zh": "珍珠奶茶口味",
+     "choix": [
+      {
+       "v": "bt_coco",
+       "fr": "Coco (thé au lait)",
+       "zh": "椰子奶茶"
+      },
+      {
+       "v": "bt_mangue_lait",
+       "fr": "Mangue (thé au lait)",
+       "zh": "芒果奶茶"
+      },
+      {
+       "v": "bt_fraise_lait",
+       "fr": "Fraise (thé au lait)",
+       "zh": "草莓奶茶"
+      },
+      {
+       "v": "bt_taro",
+       "fr": "Taro (thé au lait)",
+       "zh": "芋头奶茶"
+      },
+      {
+       "v": "bt_citron",
+       "fr": "Citron (thé aux fruits)",
+       "zh": "柠檬果茶"
+      },
+      {
+       "v": "bt_mangue_fruit",
+       "fr": "Mangue (thé aux fruits)",
+       "zh": "芒果果茶"
+      },
+      {
+       "v": "bt_fraise_fruit",
+       "fr": "Fraise (thé aux fruits)",
+       "zh": "草莓果茶"
+      },
+      {
+       "v": "bt_passion",
+       "fr": "Fruit de la passion (thé aux fruits)",
+       "zh": "百香果果茶"
+      },
+      {
+       "v": "bt_litchi",
+       "fr": "Litchi (thé aux fruits)",
+       "zh": "荔枝果茶"
+      }
+     ]
+    },
+    {
+     "key": "bubble_tea_ice",
+     "fr": "Glaçons (Bubble Tea)",
+     "zh": "珍珠奶茶冰度",
+     "choix": [
+      {
+       "v": "avec",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "sans",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bobun-b",
+   "fr": "Bò Bún Boeuf",
+   "zh": "牛肉米粉沙拉",
+   "rayon": "boBun"
+  },
+  {
+   "id": "bobun-p",
+   "fr": "Bò Bún Poulet",
+   "zh": "鸡肉米粉沙拉",
+   "rayon": "boBun"
+  },
+  {
+   "id": "bobun-v",
+   "fr": "Bò Bún Végétarien",
+   "zh": "素米粉沙拉",
+   "rayon": "boBun"
+  },
+  {
+   "id": "pap",
+   "fr": "4 Papillotes de Crevettes",
+   "zh": "4个虾卷",
+   "rayon": "carte"
+  },
+  {
+   "id": "temp",
+   "fr": "4 Tempura Crevette",
+   "zh": "4个炸虾天妇罗",
+   "rayon": "carte"
+  },
+  {
+   "id": "nems",
+   "fr": "2 Nems Poulet ou Légumes",
+   "zh": "2个春卷（鸡肉或蔬菜）",
+   "rayon": "carte",
+   "options": [
+    {
+     "key": "type",
+     "fr": "Choix",
+     "zh": "选择",
+     "choix": [
+      {
+       "v": "poulet",
+       "fr": "Poulet",
+       "zh": "鸡肉"
+      },
+      {
+       "v": "legumes",
+       "fr": "Légumes",
+       "zh": "蔬菜"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rav",
+   "fr": "2 Raviolis Poulet",
+   "zh": "2个鸡肉饺子",
+   "rayon": "carte"
+  },
+  {
+   "id": "salade-algues",
+   "fr": "Salade d'algues",
+   "zh": "海藻沙拉",
+   "rayon": "carte"
+  },
+  {
+   "id": "port-poulet",
+   "fr": "Poulet croustillant",
+   "zh": "脆皮鸡",
+   "rayon": "carte"
+  },
+  {
+   "id": "port-nouilles",
+   "fr": "Portion de nouilles",
+   "zh": "面条（小份）",
+   "rayon": "carte"
+  },
+  {
+   "id": "port-riz-cant",
+   "fr": "Portion de riz cantonais",
+   "zh": "炒饭（小份）",
+   "rayon": "carte"
+  },
+  {
+   "id": "port-riz-blanc",
+   "fr": "Portion de riz blanc",
+   "zh": "白米饭（小份）",
+   "rayon": "carte"
+  },
+  {
+   "id": "coco",
+   "fr": "Boule de Coco",
+   "zh": "椰子球",
+   "rayon": "desserts"
+  },
+  {
+   "id": "fond",
+   "fr": "Fondant au Chocolat",
+   "zh": "巧克力熔岩蛋糕",
+   "rayon": "desserts"
+  },
+  {
+   "id": "mochi",
+   "fr": "1 Mochi Glacé",
+   "zh": "冰麻薯",
+   "rayon": "desserts",
+   "options": [
+    {
+     "key": "flavor",
+     "fr": "Parfum",
+     "zh": "口味",
+     "choix": [
+      {
+       "v": "mangue",
+       "fr": "Mangue",
+       "zh": "芒果"
+      },
+      {
+       "v": "the_vert",
+       "fr": "Thé Vert",
+       "zh": "抹茶"
+      },
+      {
+       "v": "coco",
+       "fr": "Noix de Coco",
+       "zh": "椰子"
+      },
+      {
+       "v": "vanille",
+       "fr": "Vanille",
+       "zh": "香草"
+      },
+      {
+       "v": "chocolat",
+       "fr": "Chocolat",
+       "zh": "巧克力"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coca",
+   "fr": "Coca Cola 33cl",
+   "zh": "可口可乐 33cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "coca-zero",
+   "fr": "Coca Zéro 33cl",
+   "zh": "可口可乐零度 33cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "orangina",
+   "fr": "Orangina 33cl",
+   "zh": "橙味汽水 33cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "oasis",
+   "fr": "Oasis 33cl",
+   "zh": "绿洲果汁 33cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "perrier",
+   "fr": "Perrier 33cl",
+   "zh": "巴黎水 33cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "icetea",
+   "fr": "Ice Tea 33cl",
+   "zh": "冰红茶 33cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "mangue",
+   "fr": "Jus de Mangue 25cl",
+   "zh": "芒果汁 25cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "coco-jus",
+   "fr": "Jus de Coco 25cl",
+   "zh": "椰子汁 25cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "litchi",
+   "fr": "Jus de Litchi 25cl",
+   "zh": "荔枝汁 25cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "biere",
+   "fr": "Bière 33cl",
+   "zh": "啤酒 33cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "eau",
+   "fr": "Eau Minérale 50cl",
+   "zh": "矿泉水 50cl",
+   "rayon": "boissons"
+  },
+  {
+   "id": "mt-coco",
+   "fr": "Thé au lait Coco",
+   "zh": "椰子奶茶",
+   "rayon": "milkTea",
+   "options": [
+    {
+     "key": "ice",
+     "fr": "Glaçons",
+     "zh": "冰度",
+     "choix": [
+      {
+       "v": "ice",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "no_ice",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt-mangue",
+   "fr": "Thé au lait Mangue",
+   "zh": "芒果奶茶",
+   "rayon": "milkTea",
+   "options": [
+    {
+     "key": "ice",
+     "fr": "Glaçons",
+     "zh": "冰度",
+     "choix": [
+      {
+       "v": "ice",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "no_ice",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt-fraise",
+   "fr": "Thé au lait Fraise",
+   "zh": "草莓奶茶",
+   "rayon": "milkTea",
+   "options": [
+    {
+     "key": "ice",
+     "fr": "Glaçons",
+     "zh": "冰度",
+     "choix": [
+      {
+       "v": "ice",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "no_ice",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt-taro",
+   "fr": "Thé au lait Taro",
+   "zh": "芋头奶茶",
+   "rayon": "milkTea",
+   "options": [
+    {
+     "key": "ice",
+     "fr": "Glaçons",
+     "zh": "冰度",
+     "choix": [
+      {
+       "v": "ice",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "no_ice",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ft-citron",
+   "fr": "Thé Citron",
+   "zh": "柠檬茶",
+   "rayon": "fruitTea",
+   "options": [
+    {
+     "key": "ice",
+     "fr": "Glaçons",
+     "zh": "冰度",
+     "choix": [
+      {
+       "v": "ice",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "no_ice",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ft-mangue",
+   "fr": "Thé Mangue",
+   "zh": "芒果茶",
+   "rayon": "fruitTea",
+   "options": [
+    {
+     "key": "ice",
+     "fr": "Glaçons",
+     "zh": "冰度",
+     "choix": [
+      {
+       "v": "ice",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "no_ice",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ft-fraise",
+   "fr": "Thé Fraise",
+   "zh": "草莓茶",
+   "rayon": "fruitTea",
+   "options": [
+    {
+     "key": "ice",
+     "fr": "Glaçons",
+     "zh": "冰度",
+     "choix": [
+      {
+       "v": "ice",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "no_ice",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ft-passion",
+   "fr": "Thé Fruit de la Passion",
+   "zh": "百香果茶",
+   "rayon": "fruitTea",
+   "options": [
+    {
+     "key": "ice",
+     "fr": "Glaçons",
+     "zh": "冰度",
+     "choix": [
+      {
+       "v": "ice",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "no_ice",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ft-litchi",
+   "fr": "Thé Litchi",
+   "zh": "荔枝茶",
+   "rayon": "fruitTea",
+   "options": [
+    {
+     "key": "ice",
+     "fr": "Glaçons",
+     "zh": "冰度",
+     "choix": [
+      {
+       "v": "ice",
+       "fr": "Avec glaçons",
+       "zh": "加冰"
+      },
+      {
+       "v": "no_ice",
+       "fr": "Sans glaçons",
+       "zh": "不加冰"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "menus": {
+  "A": {
+   "etapes": [
+    {
+     "key": "side",
+     "fr": "Accompagnement",
+     "zh": "配菜",
+     "choix": [
+      {
+       "fr": "Salade d'algues",
+       "zh": "海藻沙拉"
+      },
+      {
+       "fr": "Omelette nature",
+       "zh": "原味煎蛋"
+      },
+      {
+       "fr": "Omelette piquant",
+       "zh": "辣味煎蛋"
+      }
+     ]
+    },
+    {
+     "key": "base",
+     "fr": "Base",
+     "zh": "主食",
+     "choix": [
+      {
+       "fr": "Nouilles",
+       "zh": "面条"
+      },
+      {
+       "fr": "Riz",
+       "zh": "米饭"
+      },
+      {
+       "fr": "Riz cantonais",
+       "zh": "炒饭"
+      }
+     ]
+    }
+   ]
+  },
+  "B": {
+   "etapes": [
+    {
+     "key": "side",
+     "fr": "Accompagnement",
+     "zh": "配菜",
+     "choix": [
+      {
+       "fr": "2 Nems poulet",
+       "zh": "2个鸡肉春卷"
+      },
+      {
+       "fr": "Salade d'algues",
+       "zh": "海藻沙拉"
+      }
+     ]
+    },
+    {
+     "key": "main",
+     "fr": "Plat principal",
+     "zh": "主菜",
+     "choix": [
+      {
+       "fr": "Poulet croustillant",
+       "zh": "脆皮鸡"
+      },
+      {
+       "fr": "Porc caramel",
+       "zh": "焦糖猪肉"
+      },
+      {
+       "fr": "Porc laqué",
+       "zh": "叉烧"
+      }
+     ]
+    },
+    {
+     "key": "base",
+     "fr": "Base",
+     "zh": "主食",
+     "choix": [
+      {
+       "fr": "Nouilles",
+       "zh": "面条"
+      },
+      {
+       "fr": "Riz",
+       "zh": "米饭"
+      },
+      {
+       "fr": "Riz cantonais",
+       "zh": "炒饭"
+      }
+     ]
+    }
+   ]
+  },
+  "C": {
+   "etapes": [
+    {
+     "key": "side",
+     "fr": "Accompagnement",
+     "zh": "配菜",
+     "choix": [
+      {
+       "fr": "Porc caramel",
+       "zh": "焦糖猪肉"
+      },
+      {
+       "fr": "Porc laqué",
+       "zh": "叉烧"
+      },
+      {
+       "fr": "2 Papillotes de crevettes",
+       "zh": "2个虾饺"
+      }
+     ]
+    },
+    {
+     "key": "base",
+     "fr": "Base",
+     "zh": "主食",
+     "choix": [
+      {
+       "fr": "Nouilles",
+       "zh": "面条"
+      },
+      {
+       "fr": "Riz",
+       "zh": "米饭"
+      },
+      {
+       "fr": "Riz cantonais",
+       "zh": "炒饭"
+      }
+     ]
+    }
+   ]
+  },
+  "D": {
+   "etapes": [
+    {
+     "key": "main",
+     "fr": "Plat principal",
+     "zh": "主菜",
+     "choix": [
+      {
+       "fr": "Poulet croustillant",
+       "zh": "脆皮鸡"
+      },
+      {
+       "fr": "Porc caramel",
+       "zh": "焦糖猪肉"
+      },
+      {
+       "fr": "Porc laqué",
+       "zh": "叉烧"
+      }
+     ]
+    },
+    {
+     "key": "base",
+     "fr": "Base",
+     "zh": "主食",
+     "choix": [
+      {
+       "fr": "Nouilles",
+       "zh": "面条"
+      },
+      {
+       "fr": "Riz",
+       "zh": "米饭"
+      },
+      {
+       "fr": "Riz cantonais",
+       "zh": "炒饭"
+      }
+     ]
+    }
+   ]
+  },
+  "F": {
+   "etapes": [
+    {
+     "key": "main",
+     "fr": "Plat principal",
+     "zh": "主菜",
+     "choix": [
+      {
+       "fr": "3 Nems Poulet",
+       "zh": "3个鸡肉春卷"
+      },
+      {
+       "fr": "3 Nems Légumes",
+       "zh": "3个蔬菜春卷"
+      },
+      {
+       "fr": "3 Raviolis",
+       "zh": "3个饺子"
+      },
+      {
+       "fr": "2 Papillotes de crevettes",
+       "zh": "2个虾饺"
+      }
+     ]
+    },
+    {
+     "key": "base",
+     "fr": "Base",
+     "zh": "主食",
+     "choix": [
+      {
+       "fr": "Nouilles",
+       "zh": "面条"
+      },
+      {
+       "fr": "Riz",
+       "zh": "米饭"
+      },
+      {
+       "fr": "Riz cantonais",
+       "zh": "炒饭"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

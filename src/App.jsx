@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import InstallPrompt from "./components/InstallPrompt";
 import { bloquerMiseAJour, operation } from "./components/miseAJour";
 import { SuiviPage, ComptoirPage, EcranPrets, ReglagePosteComptoir } from "./components/Suivi";
+import BarreAssistant from "./components/Assistant";
+import { ASSISTANT_ACTIF } from "./components/assistantConfig";
 import { estPosteComptoir, activerPosteComptoir, demandeModeComptoir } from "./components/posteComptoir";
 import { sessionValide, connecterPersonnel, deconnecterPersonnel, fetchPersonnel, EVT_SESSION_EXPIREE, messageErreurConnexion } from "./components/sessionPersonnel";
 
@@ -1745,12 +1747,12 @@ const listeChoix = (echelle) => (echelle > 1
   : { display: "flex", flexDirection: "column", gap: 8 });
 
 // Bottom-sheet modal for bento menu customization
-function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1 }) {
+function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial }) {
   const fs = (n) => Math.round(n * echelle);
   const config = MENU_OPTIONS[item.id];
   const steps = config.steps;
-  const [step, setStep] = useState(0);
-  const [selections, setSelections] = useState({});
+  const [step, setStep] = useState(() => { const n = steps.findIndex(e => !(initial || {})[e.key]); return n < 0 ? steps.length - 1 : n; });
+  const [selections, setSelections] = useState(initial || {});
   const allDone = steps.every(s => selections[s.key]);
   const btnRef = useRef(null);
 
@@ -1857,9 +1859,9 @@ function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1 }) {
   );
 }
 
-function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1 }) {
+function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial }) {
   const fs = (n) => Math.round(n * echelle);
-  const [selections, setSelections] = useState({});
+  const [selections, setSelections] = useState(initial || {});
   // Conditional groups: a group with showIf renders only when its predicate holds
   // against the current selections (e.g. Bubble Tea flavor/ice appear only after "Oui").
   const visibleOptions = item.options.filter(opt => !opt.showIf || opt.showIf(selections));
@@ -2105,14 +2107,26 @@ function OrderPage() {
     if (idx < 0) return prev;
     return [...prev.slice(0, idx), ...prev.slice(idx + 1)];
   });
-  const confirmItemOptions = (selections) => {
-    setOptionSelections(prev => [...prev, {
-      uid: `${optionsItem.id}-${Date.now()}`,
-      itemId: optionsItem.id,
+  // Assistant : lignes a completer (une option obligatoire n'a pas ete dite). La fenetre de choix
+  // habituelle s'ouvre, deja remplie avec ce qui a ete dit ; une ligne a la fois.
+  const [fileAssistant, setFileAssistant] = useState([]);
+  const tete = !optionsItem && !customizerItem ? fileAssistant[0] : null;
+  const optionsCourant = optionsItem || (tete?.genre === "option" ? tete.item : null);
+  const customizerCourant = customizerItem || (tete?.genre === "menu" ? tete.item : null);
+  const finTete = () => { if (tete) setFileAssistant(f => f.slice(1)); };
+
+  // Meme ordre de cles que la carte, quel que soit l'ordre des choix : deux lignes identiques se regroupent.
+  const dansLOrdre = (cles, sel) => Object.fromEntries(cles.filter(c => sel[c]).map(c => [c, sel[c]]));
+
+  const confirmItemOptions = (choisi) => {
+    const it = optionsCourant, selections = dansLOrdre(it.options.map(x => x.key), choisi), n = tete ? tete.qte : 1, t0 = Date.now();
+    setOptionSelections(prev => [...prev, ...Array.from({ length: n }, (_, x) => ({
+      uid: `${it.id}-${t0}-${x}`,
+      itemId: it.id,
       selections,
-    }]);
-    setDerniere(cleLigne(optionsItem.id, selections));
-    setOptionsItem(null);
+    }))]);
+    setDerniere(cleLigne(it.id, selections));
+    setOptionsItem(null); finTete();
   };
 
   // Bento cart handlers
@@ -2125,14 +2139,53 @@ function OrderPage() {
       return [...prev.slice(0, idx), ...prev.slice(idx + 1)];
     });
   };
-  const confirmBento = (selections) => {
-    setMenuSelections(prev => [...prev, {
-      uid: `${customizerItem.id}-${Date.now()}`,
-      menuId: customizerItem.id,
+  const confirmBento = (choisi) => {
+    const it = customizerCourant, selections = dansLOrdre(MENU_OPTIONS[it.id].steps.map(x => x.key), choisi), n = tete ? tete.qte : 1, t0 = Date.now();
+    setMenuSelections(prev => [...prev, ...Array.from({ length: n }, (_, x) => ({
+      uid: `${it.id}-${t0}-${x}`,
+      menuId: it.id,
       options: selections,
-    }]);
-    setDerniere(cleLigne(customizerItem.id, selections));
-    setCustomizerItem(null);
+    }))]);
+    setDerniere(cleLigne(it.id, selections));
+    setCustomizerItem(null); finTete();
+  };
+
+  // Recoit les lignes de l'assistant (deja verifiees cote serveur) et les reverifie contre la carte
+  // de CETTE page : un id inconnu, une option inconnue ou un plat epuise n'entre jamais dans le panier.
+  // Les prix ne viennent jamais de l'assistant : ils sont ceux de la carte, comme pour un appui.
+  const appliquerAssistant = (recues) => {
+    const f = { ajoutes: 0, aCompleter: 0, epuises: [] };
+    const plus = {}, nvOpt = [], nvMenu = [], file = [], t0 = Date.now();
+    recues.slice(0, 30).forEach((l, rang) => {
+      if (!l || typeof l !== "object") return;
+      const qte = Number.isInteger(l.qte) ? Math.min(20, Math.max(1, l.qte)) : 1;
+      const dit = l.options && typeof l.options === "object" ? l.options : {};
+      const menu = MENU.menus.find(m => m.id === l.id);
+      const item = menu || flatItems.find(x => x.id === l.id);
+      if (!item) return;
+      if (stock[item.id]?.sold_out) { f.epuises.push(item.name); return; }
+      if (menu) {
+        const etapes = MENU_OPTIONS[menu.id].steps, sel = {};
+        for (const e of etapes) { const c = e.opts.find(c => c[0] === dit[e.key]); if (c) sel[e.key] = { fr: c[0], zh: c[1] }; }
+        if (etapes.every(e => sel[e.key])) {
+          for (let x = 0; x < qte; x++) nvMenu.push({ uid: `${menu.id}-${t0}-a${rang}-${x}`, menuId: menu.id, options: sel });
+          f.ajoutes += qte;
+        } else { file.push({ genre: "menu", item: menu, initial: sel, qte, n: `${t0}-${rang}` }); f.aCompleter += 1; }
+      } else if (item.options) {
+        const sel = {};
+        for (const opt of item.options) { const c = opt.choices.find(c => c.value === dit[opt.key]); if (c) sel[opt.key] = { fr: c.fr, zh: c.zh, value: c.value, price: c.price || 0 }; }
+        for (const opt of item.options) if (opt.showIf && !opt.showIf(sel)) delete sel[opt.key];
+        if (item.options.filter(opt => !opt.showIf || opt.showIf(sel)).every(opt => !opt.required || sel[opt.key])) {
+          for (let x = 0; x < qte; x++) nvOpt.push({ uid: `${item.id}-${t0}-a${rang}-${x}`, itemId: item.id, selections: sel });
+          f.ajoutes += qte;
+        } else { file.push({ genre: "option", item, initial: sel, qte, n: `${t0}-${rang}` }); f.aCompleter += 1; }
+      } else { plus[item.id] = (plus[item.id] || 0) + qte; f.ajoutes += qte; }
+    });
+    if (Object.keys(plus).length) setCart(p => { const q = { ...p }; for (const [id, n] of Object.entries(plus)) q[id] = (q[id] || 0) + n; return q; });
+    if (nvOpt.length) setOptionSelections(p => [...p, ...nvOpt]);
+    if (nvMenu.length) setMenuSelections(p => [...p, ...nvMenu]);
+    if (file.length) setFileAssistant(p => [...p, ...file]);
+    return f;
   };
 
   // Combined cart
@@ -2313,6 +2366,7 @@ function OrderPage() {
           <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(360px, 38%)" }}>
             {/* Carte : un rayon a la fois, en grandes tuiles */}
             <div style={{ minHeight: 0, display: "flex", flexDirection: "column", borderRight: "2px solid #d9d0c8" }}>
+              {ASSISTANT_ACTIF && <BarreAssistant lang={lang} px={px} onLignes={appliquerAssistant} />}
               <div data-nr="rayons" style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "12px 16px", flexShrink: 0 }}>
                 {RAYONS.map(([cle]) => (
                   <button key={cle} onClick={() => setOnglet(cle)} aria-pressed={onglet === cle} style={{
@@ -2508,13 +2562,13 @@ function OrderPage() {
       )}
 
       {/* Customizer modal */}
-      {customizerItem && (
-        <MenuCustomizer item={customizerItem} lang={lang} onConfirm={confirmBento} onClose={() => setCustomizerItem(null)} echelle={grand ? 1.25 * k : 1} />
+      {customizerCourant && (
+        <MenuCustomizer key={tete ? tete.n : "manuel"} item={customizerCourant} initial={tete?.initial} lang={lang} onConfirm={confirmBento} onClose={() => { setCustomizerItem(null); finTete(); }} echelle={grand ? 1.25 * k : 1} />
       )}
 
       {/* Item options modal */}
-      {optionsItem && (
-        <ItemOptionsModal item={optionsItem} lang={lang} onConfirm={confirmItemOptions} onClose={() => setOptionsItem(null)} echelle={grand ? 1.25 * k : 1} />
+      {optionsCourant && (
+        <ItemOptionsModal key={tete ? tete.n : "manuel"} item={optionsCourant} initial={tete?.initial} lang={lang} onConfirm={confirmItemOptions} onClose={() => { setOptionsItem(null); finTete(); }} echelle={grand ? 1.25 * k : 1} />
       )}
 
       {/* Confirm modal */}
