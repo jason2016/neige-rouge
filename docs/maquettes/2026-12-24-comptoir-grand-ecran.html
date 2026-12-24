@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neige Rouge comptoir grand écran</title>
+<meta name="claude:search" content="Maquette cliquable de la prise de commande au comptoir du restaurant Neige Rouge, pour tablette en paysage. Le menu est à gauche en grandes tuiles, la commande reste visible à droite avec le total et le bouton Commander toujours à l'écran. On peut changer la taille du texte, passer du français au chinois et écrire une commande en une phrase. Rien n'est envoyé en cuisine. 点餐页面样稿。">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : deux colonnes fixes, menu en tuiles à gauche, commande à droite dont seul le milieu défile ; pied de commande jamais hors écran. */
+:root{
+  color-scheme: light;
+  --rouge:#8B0000; --rouge-fonce:#5c0000; --encre:#1a1410; --gris:#5b524b;
+  --papier:#f6f3ef; --carte:#ffffff; --trait:#d9d0c8; --alerte:#b91c1c; --ok:#166534; --surligne:#fff4c2;
+  --corps:"Atkinson Hyperlegible","Noto Sans SC",system-ui,sans-serif;
+}
+html{font-size:17px;height:100%}
+html[data-taille="2"]{font-size:20px}
+html[data-taille="3"]{font-size:23px}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--papier);color:var(--encre);font-family:var(--corps);display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+
+.barre{background:var(--rouge);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.55rem 1rem}
+.barre h1{font-size:1.25rem;margin:0;font-weight:700}
+.puce{background:#facc15;color:#1a1410;font-weight:700;font-size:.85rem;padding:.2rem .6rem;border-radius:.4rem}
+.barre .pousse{margin-left:auto;display:flex;gap:.5rem;align-items:center}
+.seg{display:flex;border:2px solid #fff;border-radius:.5rem;overflow:hidden}
+.seg button{background:transparent;border:0;color:#fff;padding:.35rem .75rem;font-weight:700;min-height:2.6rem}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--rouge)}
+
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(21rem,38%)}
+.menu{min-height:0;display:flex;flex-direction:column;border-right:2px solid var(--trait)}
+.dictee{display:flex;gap:.5rem;padding:.6rem 1rem;background:var(--carte);border-bottom:1px solid var(--trait);flex-wrap:wrap}
+.dictee input{flex:1;min-width:12rem;font:inherit;font-size:1.05rem;padding:.6rem .8rem;border:2px solid var(--trait);border-radius:.5rem;background:#fff;color:var(--encre)}
+.dictee button{border:0;background:var(--encre);color:#fff;font-weight:700;border-radius:.5rem;padding:.6rem 1rem;min-height:3rem}
+.dictee .micro{background:#e7e1db;color:var(--gris);cursor:not-allowed}
+.retour{flex-basis:100%;font-size:.95rem;color:var(--gris);min-height:1.3em}
+.retour.ok{color:var(--ok);font-weight:700}.retour.non{color:var(--alerte);font-weight:700}
+.onglets{display:flex;flex-wrap:wrap;gap:.45rem;padding:.7rem 1rem}
+.onglets button{border:2px solid var(--trait);background:var(--carte);border-radius:.6rem;padding:.55rem .9rem;font-size:1.1rem;font-weight:700;min-height:3.2rem}
+.onglets button[aria-pressed="true"]{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.tuiles{flex:1;min-height:0;overflow-y:auto;padding:.2rem 1rem 1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.7rem;align-content:start}
+.tuile{position:relative;text-align:left;background:var(--carte);border:2px solid var(--trait);border-radius:.8rem;padding:.8rem .9rem;min-height:7.2rem;display:flex;flex-direction:column;gap:.25rem}
+.tuile:active{background:var(--surligne)}
+.tuile.pris{border-color:var(--rouge);box-shadow:inset 0 0 0 1px var(--rouge)}
+.tuile .nom{font-size:1.3rem;font-weight:700;line-height:1.2;padding-right:2.4rem}
+.tuile .sous{font-size:1.05rem;color:var(--gris);line-height:1.3}
+.tuile .prix{margin-top:auto;font-size:1.25rem;font-weight:700;color:var(--rouge)}
+.tuile .nb{position:absolute;top:.5rem;right:.5rem;background:var(--rouge);color:#fff;font-weight:700;font-size:1.15rem;min-width:2.1rem;height:2.1rem;border-radius:1.05rem;display:grid;place-items:center;padding:0 .4rem}
+.tuile .choix{font-size:.9rem;color:var(--rouge);font-weight:700}
+
+.commande{min-height:0;display:flex;flex-direction:column;background:var(--carte)}
+.entete{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;border-bottom:2px solid var(--trait)}
+.entete h2{font-size:1.3rem;margin:0}
+.entete .vider{margin-left:auto;border:2px solid var(--trait);background:#fff;border-radius:.5rem;padding:.35rem .8rem;font-weight:700;min-height:2.6rem}
+.lignes{flex:1;min-height:0;overflow-y:auto;padding:0 1rem}
+.vide{color:var(--gris);font-size:1.15rem;padding:2rem 0;text-align:center}
+.ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem .6rem;padding:.7rem 0;border-bottom:1px solid var(--trait)}
+.ligne.neuve{background:var(--surligne)}
+.ligne .nom{font-size:1.2rem;font-weight:700;line-height:1.25;grid-column:1;grid-row:1}
+.ligne .opt{font-size:1rem;color:var(--gris);line-height:1.3;grid-column:1;grid-row:2}
+.ligne .somme{font-size:1.15rem;font-weight:700;color:var(--rouge);grid-column:1;grid-row:3}
+.qte{grid-column:2;grid-row:1 / span 3;align-self:center;display:flex;align-items:center;gap:.5rem}
+.retour:empty{display:none}
+.qte button{width:3rem;height:3rem;border-radius:.6rem;border:2px solid var(--encre);background:#fff;font-size:1.6rem;font-weight:700;line-height:1}
+.qte .plus{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.qte b{font-size:1.4rem;min-width:2rem;text-align:center}
+.pied{border-top:3px solid var(--rouge);padding:.7rem 1rem .9rem;display:flex;flex-direction:column;gap:.6rem;background:var(--carte)}
+.total{display:flex;justify-content:space-between;align-items:baseline}
+.total span{font-size:1.2rem;font-weight:700}.total strong{font-size:2rem;color:var(--rouge)}
+.ou{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.ou button{border:2px solid var(--trait);background:#fff;border-radius:.7rem;font-size:1.25rem;font-weight:700;min-height:3.6rem}
+.ou button[aria-pressed="true"]{border:3px solid var(--rouge);background:#fbeaea;color:var(--rouge)}
+.ou.manque button{border-color:var(--alerte)}
+.erreur{color:var(--alerte);font-weight:700;font-size:1.05rem}
+.valider{border:0;background:var(--rouge);color:#fff;border-radius:.8rem;font-size:1.5rem;font-weight:700;min-height:4.4rem}
+.valider:disabled{background:#cfc6be;color:#6b625b;cursor:default}
+
+.voile{position:fixed;inset:0;background:rgba(26,20,16,.55);display:grid;place-items:center;padding:1rem;z-index:10}
+.voile[hidden]{display:none}
+.boite{background:var(--carte);border-radius:1rem;width:min(42rem,100%);max-height:100%;display:flex;flex-direction:column}
+.boite header{padding:1rem 1.2rem .6rem;border-bottom:1px solid var(--trait)}
+.boite h3{margin:0;font-size:1.5rem}.boite header p{margin:.3rem 0 0;color:var(--gris);font-size:1.05rem}
+.groupes{overflow-y:auto;padding:.6rem 1.2rem;display:flex;flex-direction:column;gap:.9rem}
+.groupe h4{margin:0 0 .4rem;font-size:1.15rem}
+.groupe div{display:flex;flex-wrap:wrap;gap:.5rem}
+.groupe button{border:2px solid var(--trait);background:#fff;border-radius:.6rem;padding:.6rem 1rem;font-size:1.2rem;font-weight:700;min-height:3.4rem}
+.groupe button[aria-pressed="true"]{border-color:var(--rouge);background:var(--rouge);color:#fff}
+.boite footer{display:grid;grid-template-columns:1fr 2fr;gap:.6rem;padding:.8rem 1.2rem 1.1rem;border-top:1px solid var(--trait)}
+.boite footer button{min-height:3.8rem;border-radius:.7rem;font-size:1.25rem;font-weight:700;border:2px solid var(--trait);background:#fff}
+.boite footer .oui{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.boite footer .oui:disabled{background:#cfc6be;border-color:#cfc6be;color:#6b625b}
+
+@media (max-width: 860px){
+  body{height:auto;min-height:100%}
+  .app{display:block}
+  .menu{border-right:0}
+  .tuiles{overflow:visible}
+  .commande{position:sticky;bottom:0;border-top:3px solid var(--rouge);box-shadow:0 -6px 18px rgba(0,0,0,.15)}
+  .lignes{max-height:26vh}
+  .pied{border-top:1px solid var(--trait)}
+}
+@media (prefers-reduced-motion: no-preference){.ligne.neuve{transition:background 1.2s}}
+</style>
+</head>
+<body>
+<div class="barre">
+  <h1 id="titre">Neige Rouge · Comptoir</h1>
+  <span class="puce" id="puce">Maquette : rien n’est envoyé en cuisine</span>
+  <div class="pousse">
+    <div class="seg" id="seg-taille" role="group" aria-label="Taille du texte">
+      <button data-taille="1">A</button><button data-taille="2">A+</button><button data-taille="3">A++</button>
+    </div>
+    <div class="seg" id="seg-langue" role="group" aria-label="Langue">
+      <button data-langue="fr">FR</button><button data-langue="zh">中文</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <section class="menu">
+    <form class="dictee" id="dictee">
+      <input id="phrase" autocomplete="off">
+      <button type="submit" id="ajouter"></button>
+      <button type="button" class="micro" id="micro" disabled></button>
+      <div class="retour" id="retour" aria-live="polite"></div>
+    </form>
+    <div class="onglets" id="onglets"></div>
+    <div class="tuiles" id="tuiles"></div>
+  </section>
+
+  <section class="commande">
+    <div class="entete"><h2 id="entete"></h2><button class="vider" id="vider"></button></div>
+    <div class="lignes" id="lignes"></div>
+    <div class="pied">
+      <div class="total"><span id="lib-total"></span><strong id="total"></strong></div>
+      <div class="ou" id="ou"><button data-type="dine_in"></button><button data-type="takeaway"></button></div>
+      <div class="erreur" id="erreur" hidden></div>
+      <button class="valider" id="valider"></button>
+    </div>
+  </section>
+</div>
+
+<div class="voile" id="voile" hidden><div class="boite" role="dialog" aria-modal="true" aria-labelledby="b-titre">
+  <header><h3 id="b-titre"></h3><p id="b-note"></p></header>
+  <div class="groupes" id="groupes"></div>
+  <footer><button id="b-non"></button><button class="oui" id="b-oui"></button></footer>
+</div></div>
+
+<div class="voile" id="fin" hidden><div class="boite" role="dialog" aria-modal="true" aria-labelledby="f-titre">
+  <header><h3 id="f-titre"></h3><p id="f-note"></p></header>
+  <footer style="grid-template-columns:1fr"><button class="oui" id="f-ok"></button></footer>
+</div></div>
+
+<script>
+// ---- Carte réelle (copiée de src/App.jsx le 2026-12-24) ----
+const c = (v, fr, zh, p) => ({ v, fr, zh, p: p || 0 });
+const G = (k, fr, zh, ch, si) => ({ k, fr, zh, ch, si });
+const BASE = G("base", "Base", "主食", [c("n", "Nouilles", "面条"), c("r", "Riz", "米饭"), c("rc", "Riz cantonais", "炒饭")]);
+const PLAT3 = [c("pc", "Poulet croustillant", "脆皮鸡"), c("ca", "Porc caramel", "焦糖猪肉"), c("la", "Porc laqué", "叉烧")];
+const GLACE = [G("ice", "Glaçons", "冰度", [c("ice", "Avec glaçons", "加冰"), c("no", "Sans glaçons", "不加冰")])];
+const veutBT = s => s.bt && s.bt.v === "yes";
+const BM = f => [
+  G("spice", "Piquant", "辣度", [c("p", "Piquant", "辣"), c("np", "Non piquant", "不辣")]),
+  G("cori", "Coriandre", "香菜", [c("a", "Avec coriandre", "加香菜"), c("s", "Sans coriandre", "不加香菜")]),
+  G("mayo", "Mayonnaise", "蛋黄酱", [c("a", "Avec mayonnaise", "加蛋黄酱"), c("s", "Sans mayonnaise", "不加蛋黄酱")]),
+  G("bt", "Bubble Tea (optionnel)", "珍珠奶茶 (可选)", [c("no", "Non", "不加"), c("yes", "Oui (formule " + f + "€)", "加 (套餐 " + f + "€)", 4.70)]),
+  G("btf", "Parfum du Bubble Tea", "珍珠奶茶口味", [
+    c("1", "Coco (thé au lait)", "椰子奶茶"), c("2", "Mangue (thé au lait)", "芒果奶茶"), c("3", "Fraise (thé au lait)", "草莓奶茶"),
+    c("4", "Taro (thé au lait)", "芋头奶茶"), c("5", "Citron (thé aux fruits)", "柠檬果茶"), c("6", "Mangue (thé aux fruits)", "芒果果茶"),
+    c("7", "Fraise (thé aux fruits)", "草莓果茶"), c("8", "Fruit de la passion (thé aux fruits)", "百香果果茶"), c("9", "Litchi (thé aux fruits)", "荔枝果茶")], veutBT),
+  G("bti", "Glaçons (Bubble Tea)", "珍珠奶茶冰度", [c("a", "Avec glaçons", "加冰"), c("s", "Sans glaçons", "不加冰")], veutBT),
+];
+const P = (id, fr, zh, prix, opts, fixe) => ({ id, fr, zh, prix, opts, fixe });
+const CARTE = [
+  { k: "menus", fr: "Menus", zh: "套餐", plats: [
+    P("A", "Menu A", "套餐 A", 7.80, [G("side", "Accompagnement", "配菜", [c("s", "Salade d'algues", "海藻沙拉"), c("on", "Omelette nature", "原味煎蛋"), c("op", "Omelette piquant", "辣味煎蛋")]), BASE], ["2 Nems légumes", "2个蔬菜春卷"]),
+    P("B", "Menu B", "套餐 B", 10.50, [G("side", "Accompagnement", "配菜", [c("n", "2 Nems poulet", "2个鸡肉春卷"), c("s", "Salade d'algues", "海藻沙拉")]), G("main", "Plat principal", "主菜", PLAT3), BASE]),
+    P("C", "Menu C", "套餐 C", 11.50, [G("side", "Accompagnement", "配菜", [c("ca", "Porc caramel", "焦糖猪肉"), c("la", "Porc laqué", "叉烧"), c("pa", "2 Papillotes de crevettes", "2个虾饺")]), BASE], ["Poulet croustillant", "脆皮鸡"]),
+    P("D", "Menu D", "套餐 D", 8.00, [G("main", "Plat principal", "主菜", PLAT3), BASE]),
+    P("F", "Menu F", "套餐 F", 6.30, [G("main", "Plat principal", "主菜", [c("np", "3 Nems Poulet", "3个鸡肉春卷"), c("nl", "3 Nems Légumes", "3个蔬菜春卷"), c("ra", "3 Raviolis", "3个饺子"), c("pa", "2 Papillotes de crevettes", "2个虾饺")]), BASE]),
+  ]},
+  { k: "plats", fr: "Plats", zh: "主菜", plats: [
+    P("loclac", "Loc Lac", "越式铁板牛肉饭", 12, [G("egg", "Œuf", "加蛋选项", [c("a", "Avec œuf (+1€)", "加蛋 (+1€)", 1), c("s", "Sans œuf", "不加蛋")])]),
+    P("curry", "Curry Cheese Poulet Croustillant", "咖喱芝士脆皮鸡", 12),
+    P("soupe", "Soupe de Raviolis", "抄手汤", 11, [G("piq", "Niveau de piquant", "辣度", [c("p", "Piquant", "辣"), c("np", "Non piquant", "不辣")])]),
+    P("citron", "Poulet Citronnelle", "香茅鸡", 10),
+  ]},
+  { k: "banhmi", fr: "Banh Mi", zh: "越南法棍", plats: [
+    P("bm-poulet", "Banh Mi Poulet", "鸡肉越南法棍", 6.30, BM("11,00")),
+    P("bm-boeuf", "Banh Mi Boeuf", "牛肉越南法棍", 6.30, BM("11,00")),
+    P("bm-veg", "Banh Mi Végétarien", "素越南法棍", 6.30, BM("11,00")),
+    P("bm-poulet-croustillant", "Banh Mi Poulet Croustillant", "脆皮鸡越南法棍", 6.70, BM("11,40")),
+    P("bm-porc-caramel", "Banh Mi Porc Caramel", "焦糖猪肉越南法棍", 6.70, BM("11,40")),
+    P("bm-porc-laque", "Banh Mi Porc Laqué", "蜜汁烧猪越南法棍", 6.30, BM("11,00")),
+  ]},
+  { k: "bobun", fr: "Bò Bún", zh: "米粉沙拉", plats: [
+    P("bobun-b", "Bò Bún Boeuf", "牛肉米粉沙拉", 11), P("bobun-p", "Bò Bún Poulet", "鸡肉米粉沙拉", 11), P("bobun-v", "Bò Bún Végétarien", "素米粉沙拉", 11),
+  ]},
+  { k: "carte", fr: "À la carte", zh: "单点", plats: [
+    P("pap", "4 Papillotes de Crevettes", "4个虾卷", 6.50), P("temp", "4 Tempura Crevette", "4个炸虾天妇罗", 6.50),
+    P("nems", "2 Nems Poulet ou Légumes", "2个春卷", 2.50, [G("type", "Choix", "选择", [c("p", "Poulet", "鸡肉"), c("l", "Légumes", "蔬菜")])]),
+    P("rav", "2 Raviolis Poulet", "2个鸡肉饺子", 2.50), P("salade-algues", "Salade d'algues", "海藻沙拉", 3.50),
+    P("port-poulet", "Poulet croustillant", "脆皮鸡", 6.50), P("port-nouilles", "Portion de nouilles", "面条（小份）", 3),
+    P("port-riz-cant", "Portion de riz cantonais", "炒饭（小份）", 3), P("port-riz-blanc", "Portion de riz blanc", "白米饭（小份）", 3),
+  ]},
+  { k: "desserts", fr: "Desserts", zh: "甜点", plats: [
+    P("coco", "Boule de Coco", "椰子球", 1.50), P("fond", "Fondant au Chocolat", "巧克力熔岩蛋糕", 3),
+    P("mochi", "1 Mochi Glacé", "冰麻薯", 2, [G("flavor", "Parfum", "口味", [c("m", "Mangue", "芒果"), c("t", "Thé Vert", "抹茶"), c("c", "Noix de Coco", "椰子"), c("v", "Vanille", "香草"), c("ch", "Chocolat", "巧克力")])]),
+  ]},
+  { k: "boissons", fr: "Boissons", zh: "饮料", plats: [
+    P("coca", "Coca Cola 33cl", "可口可乐 33cl", 1.70), P("coca-zero", "Coca Zéro 33cl", "可口可乐零度 33cl", 1.70),
+    P("orangina", "Orangina 33cl", "橙味汽水 33cl", 1.70), P("oasis", "Oasis 33cl", "绿洲果汁 33cl", 1.70),
+    P("perrier", "Perrier 33cl", "巴黎水 33cl", 1.70), P("icetea", "Ice Tea 33cl", "冰红茶 33cl", 1.70),
+    P("mangue", "Jus de Mangue 25cl", "芒果汁 25cl", 2), P("coco-jus", "Jus de Coco 25cl", "椰子汁 25cl", 2),
+    P("litchi", "Jus de Litchi 25cl", "荔枝汁 25cl", 2), P("biere", "Bière 33cl", "啤酒 33cl", 3), P("eau", "Eau Minérale 50cl", "矿泉水 50cl", 1.70),
+  ]},
+  { k: "milktea", fr: "Thé au lait", zh: "奶茶", plats: [
+    P("mt-coco", "Thé au lait Coco", "椰子奶茶", 5, GLACE), P("mt-mangue", "Thé au lait Mangue", "芒果奶茶", 5, GLACE),
+    P("mt-fraise", "Thé au lait Fraise", "草莓奶茶", 5, GLACE), P("mt-taro", "Thé au lait Taro", "芋头奶茶", 5, GLACE),
+  ]},
+  { k: "fruittea", fr: "Thé aux fruits", zh: "果茶", plats: [
+    P("ft-citron", "Thé Citron", "柠檬茶", 5, GLACE), P("ft-mangue", "Thé Mangue", "芒果茶", 5, GLACE), P("ft-fraise", "Thé Fraise", "草莓茶", 5, GLACE),
+    P("ft-passion", "Thé Fruit de la Passion", "百香果茶", 5, GLACE), P("ft-litchi", "Thé Litchi", "荔枝茶", 5, GLACE),
+  ]},
+];
+const PLATS = Object.fromEntries(CARTE.flatMap(s => s.plats).map(p => [p.id, p]));
+
+// ---- État ----
+let E = { langue: "fr", taille: 1, onglet: "menus", type: null, lignes: [], exemple: true, n: 1 };
+const EXEMPLE = [
+  ["B", { side: 0, main: 1, base: 0 }, 2], ["C", { side: 2, base: 2 }, 1], ["loclac", { egg: 0 }, 1], ["bobun-b", null, 2],
+  ["bm-porc-caramel", { spice: 1, cori: 0, mayo: 1, bt: 1, btf: 3, bti: 0 }, 1], ["nems", { type: 0 }, 3], ["pap", null, 1],
+  ["mt-taro", { ice: 1 }, 2], ["coca", null, 2], ["mochi", { flavor: 0 }, 2],
+];
+const $ = id => document.getElementById(id);
+const L = (fr, zh) => (E.langue === "zh" ? zh : fr);
+const euro = n => n.toFixed(2).replace(".", ",") + " €";
+const ech = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+let neuve = null, boite = null, file = [];
+
+function ligneDepuis(id, sel, qte) {
+  const p = PLATS[id]; let prix = p.prix; const choix = {};
+  if (sel) for (const g of p.opts) if (sel[g.k] != null && (!g.si || g.si(choix))) { const ch = g.ch[sel[g.k]]; choix[g.k] = { v: ch.v, i: sel[g.k] }; prix += ch.p; }
+  return { uid: "l" + (E.n++), id, sel: sel ? Object.fromEntries(Object.entries(choix).map(([k, x]) => [k, x.i])) : null, qte: qte || 1, prix };
+}
+function texteOptions(l) {
+  const p = PLATS[l.id], bouts = [];
+  if (p.fixe) bouts.push(L(p.fixe[0], p.fixe[1]));
+  if (l.sel) for (const g of p.opts) if (l.sel[g.k] != null) bouts.push(L(g.ch[l.sel[g.k]].fr, g.ch[l.sel[g.k]].zh));
+  return bouts.join(" · ");
+}
+function ajouter(id, sel, qte) {
+  E.exemple = false;
+  if (!sel) { const deja = E.lignes.find(l => l.id === id && !l.sel); if (deja) { deja.qte += qte || 1; neuve = deja.uid; return; } }
+  const l = ligneDepuis(id, sel, qte); E.lignes.push(l); neuve = l.uid;
+}
+
+// ---- Rendu ----
+function rendre() {
+  document.documentElement.dataset.taille = E.taille; document.documentElement.lang = E.langue === "zh" ? "zh" : "fr";
+  $("titre").textContent = L("Neige Rouge · Comptoir", "雪红 · 柜台点餐");
+  $("puce").textContent = L("Maquette : rien n’est envoyé en cuisine", "样稿：不会发到厨房");
+  for (const b of $("seg-taille").children) b.setAttribute("aria-pressed", String(+b.dataset.taille === E.taille));
+  for (const b of $("seg-langue").children) b.setAttribute("aria-pressed", String(b.dataset.langue === E.langue));
+  $("phrase").placeholder = L("Écrire la commande : « 2 bo bun boeuf, un coca, 3 nems »", "写下要点的菜：「两个牛肉米粉沙拉，一个可乐」");
+  $("ajouter").textContent = L("Ajouter", "加入");
+  $("micro").textContent = L("Micro : à l’étape 2", "语音：第二阶段");
+  $("onglets").innerHTML = CARTE.map(s => `<button data-onglet="${s.k}" aria-pressed="${s.k === E.onglet}">${ech(L(s.fr, s.zh))}</button>`).join("");
+  const sec = CARTE.find(s => s.k === E.onglet);
+  $("tuiles").innerHTML = sec.plats.map(p => {
+    const nb = E.lignes.filter(l => l.id === p.id).reduce((a, l) => a + l.qte, 0);
+    return `<button class="tuile${nb ? " pris" : ""}" data-plat="${p.id}">
+      <span class="nom">${ech(L(p.fr, p.zh))}</span><span class="sous">${ech(L(p.zh, p.fr))}</span>
+      ${p.opts ? `<span class="choix">${L("avec choix", "需选择")}</span>` : ""}
+      <span class="prix">${euro(p.prix)}</span>${nb ? `<span class="nb">${nb}</span>` : ""}</button>`;
+  }).join("");
+  const nbTotal = E.lignes.reduce((a, l) => a + l.qte, 0), total = E.lignes.reduce((a, l) => a + l.prix * l.qte, 0);
+  $("entete").textContent = L("Commande", "订单") + " · " + nbTotal + " " + L(nbTotal > 1 ? "articles" : "article", "件") + (E.exemple && nbTotal ? L(" (exemple)", "（示例）") : "");
+  $("vider").textContent = L("Vider", "清空"); $("vider").hidden = !nbTotal;
+  $("lignes").innerHTML = E.lignes.length ? E.lignes.slice().reverse().map(l => {
+    const p = PLATS[l.id], o = texteOptions(l);
+    return `<div class="ligne${l.uid === neuve ? " neuve" : ""}" data-uid="${l.uid}">
+      <div class="nom">${ech(L(p.fr, p.zh))}</div><div class="somme">${euro(l.prix * l.qte)}</div>
+      ${o ? `<div class="opt">${ech(o)}</div>` : ""}
+      <div class="qte"><button data-moins aria-label="${L("Retirer un", "减一份")}">−</button><b>${l.qte}</b><button class="plus" data-plus aria-label="${L("Ajouter un", "加一份")}">+</button></div></div>`;
+  }).join("") : `<div class="vide">${L("Touchez un plat pour l’ajouter", "点一下菜就加入订单")}</div>`;
+  $("lib-total").textContent = L("Total", "合计"); $("total").textContent = euro(total);
+  const bt = $("ou").children;
+  bt[0].textContent = L("Sur place", "堂食"); bt[1].textContent = L("À emporter", "打包");
+  for (const b of bt) b.setAttribute("aria-pressed", String(b.dataset.type === E.type));
+  $("valider").textContent = L("Commander", "下单") + (nbTotal ? " · " + euro(total) : ""); $("valider").disabled = !nbTotal;
+  window.claude?.hot?.snapshot?.(() => E);
+}
+
+// ---- Boîte de choix ----
+function ouvrir(id, qte) { boite = { id, sel: {}, qte: qte || 1 }; rendreBoite(); $("voile").hidden = false; }
+function visibles() { const p = PLATS[boite.id], vu = {}; for (const [k, i] of Object.entries(boite.sel)) { const g = p.opts.find(g => g.k === k); vu[k] = { v: g.ch[i].v }; } return p.opts.filter(g => !g.si || g.si(vu)); }
+function rendreBoite() {
+  const p = PLATS[boite.id]; let prix = p.prix;
+  const gs = visibles(); for (const k of Object.keys(boite.sel)) if (!gs.some(g => g.k === k)) delete boite.sel[k];
+  for (const g of gs) if (boite.sel[g.k] != null) prix += g.ch[boite.sel[g.k]].p;
+  $("b-titre").textContent = L(p.fr, p.zh) + (boite.qte > 1 ? " × " + boite.qte : "");
+  $("b-note").textContent = p.fixe ? L("Compris : " + p.fixe[0], "已含：" + p.fixe[1]) : L(p.zh, p.fr);
+  $("groupes").innerHTML = gs.map(g => `<div class="groupe"><h4>${ech(L(g.fr, g.zh))}</h4><div>${g.ch.map((ch, i) =>
+    `<button data-g="${g.k}" data-i="${i}" aria-pressed="${boite.sel[g.k] === i}">${ech(L(ch.fr, ch.zh))}</button>`).join("")}</div></div>`).join("");
+  $("b-non").textContent = L("Annuler", "取消");
+  $("b-oui").textContent = L("Ajouter", "加入") + " · " + euro(prix * boite.qte);
+  $("b-oui").disabled = gs.some(g => boite.sel[g.k] == null);
+}
+function fermer() { $("voile").hidden = true; boite = null; if (file.length) { const s = file.shift(); ouvrir(s.id, s.qte); } }
+
+// ---- Une phrase → des plats (règles simples ; à l'étape 2 : micro + Qwen, puis ces règles en secours) ----
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ").replace(/\s+/g, " ");
+const EXTRA = { coca: ["coca", "可乐"], biere: ["biere", "啤酒"], eau: ["eau", "矿泉水"], nems: ["nems", "nem", "春卷"], rav: ["raviolis", "饺子"], pap: ["papillotes", "虾卷"], "port-riz-blanc": ["riz blanc", "白饭", "白米饭"], "port-riz-cant": ["riz cantonais", "炒饭"], "port-nouilles": ["nouilles", "面条"], "bobun-b": ["bo bun boeuf", "bobun boeuf", "牛肉米粉"], "bobun-p": ["bo bun poulet", "bobun poulet", "鸡肉米粉"], "bobun-v": ["bo bun vegetarien", "素米粉"], loclac: ["loc lac", "loclac", "牛肉饭"], A: ["menu a", "套餐a"], B: ["menu b", "套餐b"], C: ["menu c", "套餐c"], D: ["menu d", "套餐d"], F: ["menu f", "套餐f"] };
+const ALIAS = [];
+for (const p of Object.values(PLATS)) {
+  const noms = new Set([norm(p.fr).replace(/ \d+cl$/, "").replace(/^\d+ /, ""), norm(p.zh).replace(/ ?\d+cl$/, "").replace(/（.*?）/g, "").replace(/^\d+个/, ""), ...(EXTRA[p.id] || [])]);
+  for (const n of noms) if (n.length > 1) ALIAS.push([n, p.id]);
+}
+ALIAS.sort((a, b) => b[0].length - a[0].length);
+const NB = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, "一": 1, "两": 2, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6 };
+function comprendre(phrase) {
+  const t = norm(phrase), pris = new Array(t.length).fill(false), trouves = [];
+  for (const [a, id] of ALIAS) {
+    let d = 0;
+    while ((d = t.indexOf(a, d)) >= 0) {
+      const latin = /^[a-z]/.test(a), avant = t[d - 1], apres = t[d + a.length];
+      const entier = !latin || ((!avant || /[^a-z0-9]/.test(avant)) && (!apres || /[^a-z0-9]/.test(apres)));
+      if (entier && !pris.slice(d, d + a.length).some(Boolean)) { for (let i = d; i < d + a.length; i++) pris[i] = true; trouves.push({ d, id }); }
+      d += a.length;
+    }
+  }
+  trouves.sort((x, y) => x.d - y.d);
+  return trouves.map(f => {
+    const m = t.slice(Math.max(0, f.d - 10), f.d).match(/(?:^|[^a-z])(\d+|un|une|deux|trois|quatre|cinq|six|[一两二三四五六])\s*(?:个|份|杯|瓶|x)?\s*$/);
+    return { id: f.id, qte: m ? (NB[m[1]] || Math.min(parseInt(m[1], 10) || 1, 20)) : 1 };
+  });
+}
+
+// ---- Gestes ----
+$("seg-taille").onclick = e => { const b = e.target.closest("button"); if (b) { E.taille = +b.dataset.taille; rendre(); } };
+$("seg-langue").onclick = e => { const b = e.target.closest("button"); if (b) { E.langue = b.dataset.langue; rendre(); } };
+$("onglets").onclick = e => { const b = e.target.closest("button"); if (b) { E.onglet = b.dataset.onglet; rendre(); } };
+$("tuiles").onclick = e => { const b = e.target.closest(".tuile"); if (!b) return; const p = PLATS[b.dataset.plat]; if (p.opts) ouvrir(p.id); else { ajouter(p.id); rendre(); } };
+$("lignes").onclick = e => {
+  const r = e.target.closest(".ligne"); if (!r) return; const l = E.lignes.find(x => x.uid === r.dataset.uid); if (!l) return;
+  if (e.target.closest("[data-plus]")) l.qte++; else if (e.target.closest("[data-moins]")) { l.qte--; if (l.qte <= 0) E.lignes = E.lignes.filter(x => x !== l); } else return;
+  E.exemple = false; neuve = null; rendre();
+};
+$("vider").onclick = () => { E.lignes = []; E.exemple = false; E.type = null; $("erreur").hidden = true; $("ou").classList.remove("manque"); rendre(); };
+$("ou").onclick = e => { const b = e.target.closest("button"); if (b) { E.type = b.dataset.type; $("erreur").hidden = true; $("ou").classList.remove("manque"); rendre(); } };
+$("groupes").onclick = e => { const b = e.target.closest("button"); if (b) { boite.sel[b.dataset.g] = +b.dataset.i; rendreBoite(); } };
+$("b-non").onclick = fermer;
+$("b-oui").onclick = () => { ajouter(boite.id, { ...boite.sel }, boite.qte); fermer(); rendre(); };
+$("valider").onclick = () => {
+  if (!E.type) { $("ou").classList.add("manque"); $("erreur").textContent = L("Choisissez : Sur place ou À emporter", "请选择：堂食 或 打包"); $("erreur").hidden = false; return; }
+  const total = E.lignes.reduce((a, l) => a + l.prix * l.qte, 0);
+  $("f-titre").textContent = L("Commande prête à partir", "订单可以发出了");
+  $("f-note").textContent = L("Ceci est une maquette : rien n’a été envoyé en cuisine. ", "这是样稿：没有发到厨房。") + (E.type === "dine_in" ? L("Sur place", "堂食") : L("À emporter", "打包")) + " · " + euro(total);
+  $("f-ok").textContent = L("Nouvelle commande", "下一单"); $("fin").hidden = false;
+};
+$("f-ok").onclick = () => { $("fin").hidden = true; E.lignes = []; E.type = null; E.exemple = false; rendre(); };
+$("dictee").onsubmit = e => {
+  e.preventDefault(); const r = $("retour"), lus = comprendre($("phrase").value);
+  if (!lus.length) { r.className = "retour non"; r.textContent = L("Aucun plat reconnu dans cette phrase.", "这句话里没有认出菜名。"); return; }
+  for (const x of lus) { if (PLATS[x.id].opts) file.push(x); else ajouter(x.id, null, x.qte); }
+  r.className = "retour ok";
+  r.textContent = L("Compris : ", "已识别：") + lus.map(x => x.qte + " × " + L(PLATS[x.id].fr, PLATS[x.id].zh)).join(", ") + (file.length ? L(". Choisissez les options.", "。请选择配置。") : "");
+  $("phrase").value = ""; rendre();
+  if (file.length && !boite) { const s = file.shift(); ouvrir(s.id, s.qte); }
+};
+
+function demarrer(d) {
+  if (d && Array.isArray(d.lignes)) E = Object.assign(E, d, { lignes: d.lignes.filter(l => PLATS[l.id]) });
+  else E.lignes = EXEMPLE.map(([id, sel, q]) => ligneDepuis(id, sel, q));
+  rendre();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
