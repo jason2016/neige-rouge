@@ -1744,12 +1744,43 @@ function BentoRow({ item, lang, count, onAdd, onRemoveLast, e = 1, b = 28 }) {
 const feuilleModale = (echelle) => (echelle > 1
   ? { position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: "min(780px, 94vw)", boxSizing: "border-box", background: "white", borderRadius: 20, padding: "24px 24px 28px", maxHeight: "92vh", overflowY: "auto" }
   : { position: "absolute", bottom: 0, left: 0, right: 0, background: "white", borderRadius: "20px 20px 0 0", padding: "20px 16px 40px", maxHeight: "88vh", overflowY: "auto" });
-const listeChoix = (echelle) => (echelle > 1
+const listeChoix = (echelle, compact) => (echelle > 1
   ? { display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 10 }
-  : { display: "flex", flexDirection: "column", gap: 8 });
+  : compact ? { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }
+    : { display: "flex", flexDirection: "column", gap: 8 });
+// Telephone : tous les choix sur un ecran (deux colonnes), pied fixe avec la quantite et « Ajouter ».
+const feuilleCompacte = { position: "absolute", bottom: 0, left: 0, right: 0, background: "white", borderRadius: "20px 20px 0 0", padding: "14px 14px 0", maxHeight: "92dvh", overflowY: "auto", boxSizing: "border-box" };
+const choixCompact = (choisi, taille) => ({
+  padding: "10px 8px", borderRadius: 12, minHeight: 56, textAlign: "center", lineHeight: 1.2,
+  border: choisi ? "2.5px solid #8B0000" : "1.5px solid #cfc7be",
+  background: choisi ? "#8B0000" : "white", color: choisi ? "white" : "#1a1410",
+  fontSize: taille, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+});
+function PiedChoix({ lang, pret, quantite, qte, setQte, prix, fs, onAjouter }) {
+  const rond = { width: 48, height: 48, borderRadius: 10, fontSize: 26, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer", flexShrink: 0 };
+  return (
+    <div data-nr="choix-pied" style={{ position: "sticky", bottom: 0, background: "white", borderTop: "1px solid #e5ded6", padding: "10px 0 16px", display: "flex", alignItems: "center", gap: 8 }}>
+      {quantite && <>
+        <button data-nr="choix-moins" aria-label={lang === "zh" ? "减一份" : "Un de moins"} onClick={() => setQte(q => Math.max(1, q - 1))} disabled={qte <= 1} style={{ ...rond, border: "2px solid #1a1410", background: "white", color: "#1a1410", opacity: qte <= 1 ? 0.35 : 1 }}>−</button>
+        <span data-nr="choix-qte" style={{ minWidth: 28, textAlign: "center", fontSize: fs(20), fontWeight: 800 }}>{qte}</span>
+        <button data-nr="choix-plus" aria-label={lang === "zh" ? "加一份" : "Un de plus"} onClick={() => setQte(q => Math.min(20, q + 1))} style={{ ...rond, border: "2px solid #8B0000", background: "#8B0000", color: "white" }}>+</button>
+      </>}
+      <button data-nr="choix-ajouter" onClick={() => pret && onAjouter()} disabled={!pret} style={{
+        flex: 1, minHeight: 52, padding: "8px 10px", borderRadius: 12, border: "none", fontFamily: "inherit",
+        background: pret ? "#8B0000" : "#e5e5e5", color: pret ? "white" : "#777",
+        fontSize: fs(pret ? 17 : 15), fontWeight: 700, cursor: pret ? "pointer" : "default",
+      }}>
+        {pret
+          ? `${lang === "zh" ? "✓ 加入" : "✓ Ajouter"} · ${(prix * qte).toFixed(2)}€`
+          : (lang === "zh" ? "请完成选择" : "Faites vos choix")}
+      </button>
+    </div>
+  );
+}
 
 // Bottom-sheet modal for bento menu customization
-function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, texte = 1 }) {
+function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, texte = 1, compact = false, quantite = false }) {
+  const [qte, setQte] = useState(1);
   const fs = (n) => Math.round(n * echelle * texte);
   const config = MENU_OPTIONS[item.id];
   const steps = config.steps;
@@ -1767,7 +1798,7 @@ function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, 
   const pick = (key, opt) => {
     const newSel = { ...selections, [key]: { fr: opt[0], zh: opt[1] } };
     setSelections(newSel);
-    if (step < steps.length - 1) setTimeout(() => setStep(s => s + 1), 180);
+    if (!compact && step < steps.length - 1) setTimeout(() => setStep(s => s + 1), 180);
   };
 
   const goToStep = (i) => {
@@ -1778,39 +1809,39 @@ function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, 
   };
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,0.5)" }}
+    <div data-nr="choix" style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,0.5)" }}
       onClick={e => e.target === e.currentTarget && onClose()}>
-      <div style={feuilleModale(echelle)}>
-        <div style={{ width: 40, height: 4, background: "#ddd", borderRadius: 2, margin: "0 auto 16px" }} />
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
+      <div data-nr="choix-feuille" style={compact ? feuilleCompacte : feuilleModale(echelle)}>
+        {!compact && <div style={{ width: 40, height: 4, background: "#ddd", borderRadius: 2, margin: "0 auto 16px" }} />}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: compact ? 10 : 16 }}>
           <div>
             <div style={{ fontSize: fs(22), fontWeight: 700 }}>{item.name}</div>
             <div style={{ fontFamily: "'JetBrains Mono', monospace", color: "#8B0000", fontWeight: 700, marginTop: 2, fontSize: fs(16) }}>{item.price.toFixed(2)}€</div>
           </div>
-          <button onClick={onClose} style={{ background: "#f0f0f0", border: "none", borderRadius: "50%", width: fs(36), height: fs(36), fontSize: fs(20), cursor: "pointer", flexShrink: 0 }}>×</button>
+          <button data-nr="choix-fermer" aria-label={lang === "zh" ? "关闭" : "Fermer"} onClick={onClose} style={{ background: "#f0f0f0", border: "none", borderRadius: "50%", width: compact ? 44 : fs(36), height: compact ? 44 : fs(36), fontSize: compact ? 24 : fs(20), color: "#1a1410", cursor: "pointer", flexShrink: 0 }}>×</button>
         </div>
 
         {config.fixed && config.fixed.map((f, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "#f9f9f9", borderRadius: 10, padding: "10px 14px", marginBottom: 12, fontSize: fs(14), color: "#555" }}>
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "#f9f9f9", borderRadius: 10, padding: compact ? "6px 12px" : "10px 14px", marginBottom: compact ? 8 : 12, fontSize: fs(14), color: "#555" }}>
             <span style={{ color: "#8B0000", fontWeight: 700 }}>✓</span>
             <span>{lang === "zh" ? f[1] : f[0]}</span>
           </div>
         ))}
 
-        <div style={{ display: "flex", gap: 6, marginBottom: 20 }}>
+        {!compact && <div style={{ display: "flex", gap: 6, marginBottom: 20 }}>
           {steps.map((s, i) => (
             <div key={i} style={{ flex: 1, height: 5, borderRadius: 3, cursor: i < step ? "pointer" : "default", background: selections[s.key] ? "#8B0000" : i === step ? "rgba(139,0,0,0.35)" : "#e5e5e5", transition: "background 0.2s" }}
               onClick={() => i < step && goToStep(i)} />
           ))}
-        </div>
+        </div>}
 
         {steps.map((s, si) => {
-          if (si > step) return null;
-          const isCurrent = si === step;
+          if (!compact && si > step) return null;
+          const isCurrent = compact || si === step;
           const sel = selections[s.key];
           return (
-            <div key={si} style={{ marginBottom: 20 }}>
-              <div style={{ fontSize: echelle > 1 ? fs(14) : 12, fontWeight: 700, color: echelle > 1 ? "#5b524b" : "#999", textTransform: "uppercase", letterSpacing: echelle > 1 ? 1 : 2, marginBottom: 10 }}>
+            <div key={si} data-nr="choix-groupe" style={{ marginBottom: compact ? 12 : 20 }}>
+              <div style={{ fontSize: echelle > 1 || compact ? fs(14) : 12, fontWeight: 700, color: echelle > 1 || compact ? "#5b524b" : "#999", textTransform: "uppercase", letterSpacing: echelle > 1 || compact ? 1 : 2, marginBottom: compact ? 6 : 10 }}>
                 {si + 1} / {steps.length} · {lang === "zh" ? s.zh : s.fr}
               </div>
               {!isCurrent && sel ? (
@@ -1819,8 +1850,12 @@ function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, 
                   <span style={{ fontSize: 12, opacity: 0.7 }}>{lang === "zh" ? "修改 ↩" : "modifier ↩"}</span>
                 </button>
               ) : (
-                <div style={listeChoix(echelle)}>
-                  {s.opts.map(opt => (
+                <div style={listeChoix(echelle, compact)}>
+                  {s.opts.map(opt => compact ? (
+                    <button key={opt[0]} data-nr="choix-option" aria-pressed={sel?.fr === opt[0]} onClick={() => pick(s.key, opt)} style={choixCompact(sel?.fr === opt[0], fs(16))}>
+                      {lang === "zh" ? opt[1] : opt[0]}
+                    </button>
+                  ) : (
                     <button key={opt[0]} onClick={() => pick(s.key, opt)} style={{ padding: "16px 18px", borderRadius: 12, border: "1.5px solid #e5e5e5", background: "white", color: "#333", fontSize: fs(16), fontWeight: echelle > 1 ? 700 : 500, cursor: "pointer", textAlign: "left", ...(echelle > 1 ? { flex: "1 1 220px", minHeight: 64 } : {}) }}>
                       {lang === "zh" ? opt[1] : opt[0]}
                     </button>
@@ -1831,6 +1866,9 @@ function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, 
           );
         })}
 
+        {compact ? (
+          <PiedChoix lang={lang} pret={allDone} quantite={quantite} qte={qte} setQte={setQte} prix={item.price} fs={fs} onAjouter={() => onConfirm(selections, quantite ? qte : 1)} />
+        ) : (
         <div style={{ position: "relative" }}>
           <button ref={btnRef} onClick={() => allDone && onConfirm(selections)} disabled={!allDone} style={{
             width: "100%", padding: 18, borderRadius: 12, border: "none",
@@ -1856,12 +1894,14 @@ function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, 
             </span>
           )}
         </div>
+        )}
       </div>
     </div>
   );
 }
 
-function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial, texte = 1 }) {
+function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial, texte = 1, compact = false, quantite = false }) {
+  const [qte, setQte] = useState(1);
   const fs = (n) => Math.round(n * echelle * texte);
   const [selections, setSelections] = useState(initial || {});
   // Conditional groups: a group with showIf renders only when its predicate holds
@@ -1887,26 +1927,31 @@ function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial
   }, [allSelected]);
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,0.5)" }}
+    <div data-nr="choix" style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,0.5)" }}
       onClick={e => e.target === e.currentTarget && onClose()}>
-      <div style={feuilleModale(echelle)}>
-        <div style={{ width: 40, height: 4, background: "#ddd", borderRadius: 2, margin: "0 auto 16px" }} />
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
+      <div data-nr="choix-feuille" style={compact ? feuilleCompacte : feuilleModale(echelle)}>
+        {!compact && <div style={{ width: 40, height: 4, background: "#ddd", borderRadius: 2, margin: "0 auto 16px" }} />}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: compact ? 10 : 20 }}>
           <div>
             <div style={{ fontSize: fs(22), fontWeight: 700 }}>{item.name}</div>
             <div style={{ fontFamily: "'JetBrains Mono', monospace", color: "#8B0000", fontWeight: 700, marginTop: 2, fontSize: fs(16) }}>{(item.price + priceAdj).toFixed(2)}€</div>
           </div>
-          <button onClick={onClose} style={{ background: "#f0f0f0", border: "none", borderRadius: "50%", width: fs(36), height: fs(36), fontSize: fs(20), cursor: "pointer", flexShrink: 0 }}>×</button>
+          <button data-nr="choix-fermer" aria-label={lang === "zh" ? "关闭" : "Fermer"} onClick={onClose} style={{ background: "#f0f0f0", border: "none", borderRadius: "50%", width: compact ? 44 : fs(36), height: compact ? 44 : fs(36), fontSize: compact ? 24 : fs(20), color: "#1a1410", cursor: "pointer", flexShrink: 0 }}>×</button>
         </div>
         {visibleOptions.map(opt => (
-          <div key={opt.key} style={{ marginBottom: 20 }}>
-            <div style={{ fontSize: echelle > 1 ? fs(14) : 12, fontWeight: 700, color: echelle > 1 ? "#5b524b" : "#999", textTransform: "uppercase", letterSpacing: echelle > 1 ? 1 : 2, marginBottom: 10 }}>
+          <div key={opt.key} data-nr="choix-groupe" style={{ marginBottom: compact ? 12 : 20 }}>
+            <div style={{ fontSize: echelle > 1 || compact ? fs(14) : 12, fontWeight: 700, color: echelle > 1 || compact ? "#5b524b" : "#999", textTransform: "uppercase", letterSpacing: echelle > 1 || compact ? 1 : 2, marginBottom: compact ? 6 : 10 }}>
               {lang === "zh" ? opt.zh : opt.fr}
               {opt.required && <span style={{ color: "#8B0000", marginLeft: 4 }}>*</span>}
             </div>
-            <div style={listeChoix(echelle)}>
+            <div style={listeChoix(echelle, compact)}>
               {opt.choices.map(choice => {
                 const selected = selections[opt.key]?.value === choice.value;
+                if (compact) return (
+                  <button key={choice.value} data-nr="choix-option" aria-pressed={selected} onClick={() => pick(opt.key, choice)} style={choixCompact(selected, fs(16))}>
+                    {lang === "zh" ? choice.zh : choice.fr}
+                  </button>
+                );
                 return (
                   <button key={choice.value} onClick={() => pick(opt.key, choice)} style={{
                     padding: "14px 16px", borderRadius: 12, textAlign: "left",
@@ -1923,6 +1968,9 @@ function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial
             </div>
           </div>
         ))}
+        {compact ? (
+          <PiedChoix lang={lang} pret={allSelected} quantite={quantite} qte={qte} setQte={setQte} prix={item.price + priceAdj} fs={fs} onAjouter={() => onConfirm(selections, quantite ? qte : 1)} />
+        ) : (
         <div style={{ position: "relative" }}>
           <button ref={btnRef} onClick={() => allSelected && onConfirm(selections)} disabled={!allSelected} style={{
             width: "100%", padding: 18, borderRadius: 12, border: "none",
@@ -1948,6 +1996,7 @@ function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial
             </span>
           )}
         </div>
+        )}
       </div>
     </div>
   );
@@ -2087,8 +2136,6 @@ function OrderPage() {
   const setTaille = (n) => { setTailleEtat(n); try { localStorage.setItem(CLE_TAILLE, String(n)); } catch { /* stockage indisponible */ } };
   const k = TAILLES[taille - 1];
   const px = (n) => Math.round(n * k);
-  const eM = 1.07 * k;                                  // telephone : texte de la carte (16 px au plus petit reglage)
-  const bM = Math.round(40 * Math.min(k, 1.2));         // telephone : boutons +/− (40 px au moins)
   const pxM = (n) => Math.round(n * k);
   const [onglet, setOnglet] = useState("menus");
   const [derniere, setDerniere] = useState(null);       // cle de la ligne qui vient de changer
@@ -2101,49 +2148,23 @@ function OrderPage() {
   const T = t[lang];
   const flatItems = [...MENU.plats, ...MENU.banhMi, ...MENU.boBun, ...MENU.carte, ...MENU.desserts, ...MENU.boissons, ...MENU.milkTea, ...MENU.fruitTea];
 
-  // Telephone : onglets de rayons fixes en haut. Un appui fait defiler jusqu'au rayon ; en defilant,
-  // l'onglet du rayon affiche s'allume. La hauteur de l'en-tete fixe est mesuree, jamais supposee.
+  // Telephone : en-tete fixe (hauteur mesuree, jamais supposee) et UN rayon a la fois, comme au comptoir.
+  // Une seule longue liste obligeait a choisir entre un texte lisible et une page courte.
   const refTete = useRef(null);
   const refOnglets = useRef(null);
   const [hautTete, setHautTete] = useState(0);
-  const [rayonVu, setRayonVu] = useState("menus");
-  const rayonVise = useRef(null);                       // rayon demande par un appui, tant que le defilement dure
   useEffect(() => {
     if (grand) return undefined;
     const mesurer = () => { if (refTete.current) setHautTete(refTete.current.getBoundingClientRect().height); };
-    const suivre = () => {
-      const bas = refTete.current ? refTete.current.getBoundingClientRect().bottom : 0;
-      // Aucun rayon n'a encore atteint l'en-tete (haut de page, assistant affiche au-dessus) : c'est le premier.
-      const rayons = document.querySelectorAll("[data-rayon]");
-      let vu = rayons.length ? rayons[0].dataset.rayon : null;
-      for (const el of rayons) if (el.getBoundingClientRect().top - bas <= 14) vu = el.dataset.rayon;
-      // Bas de page atteint : le dernier rayon est trop court pour monter jusqu'a l'en-tete.
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-        const tous = document.querySelectorAll("[data-rayon]");
-        if (tous.length) vu = rayonVise.current || tous[tous.length - 1].dataset.rayon;
-      }
-      if (rayonVise.current) { if (vu === rayonVise.current) rayonVise.current = null; else return; }
-      if (vu) setRayonVu(vu);
-    };
-    mesurer(); suivre();
-    const fin = () => { rayonVise.current = null; suivre(); };
-    window.addEventListener("scroll", suivre, { passive: true });
-    window.addEventListener("scrollend", fin);
+    mesurer();
     window.addEventListener("resize", mesurer);
-    return () => { window.removeEventListener("scroll", suivre); window.removeEventListener("scrollend", fin); window.removeEventListener("resize", mesurer); };
+    return () => window.removeEventListener("resize", mesurer);
   }, [grand, taille, lang, modeComptoir]);
-  useEffect(() => {      // l'onglet allume reste visible dans la rangee
-    const r = refOnglets.current, o = r && r.querySelector(`[data-onglet="${rayonVu}"]`);
+  useEffect(() => {      // l'onglet choisi reste visible dans la rangee
+    const r = refOnglets.current, o = r && r.querySelector(`[data-onglet="${onglet}"]`);
     if (o) r.scrollLeft = o.offsetLeft - (r.clientWidth - o.offsetWidth) / 2;
-  }, [rayonVu]);
-  const allerAuRayon = (cle) => {
-    const el = document.querySelector(`[data-rayon="${cle}"]`);
-    if (!el) return;
-    rayonVise.current = cle; setRayonVu(cle);
-    const doux = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - HAUT_RECETTE - hautTete - 8), behavior: doux ? "smooth" : "auto" });
-    setTimeout(() => { if (rayonVise.current === cle) rayonVise.current = null; }, 1500);   // garde-fou si « scrollend » n'existe pas
-  };
+  }, [onglet, grand]);
+  const choisirRayon = (cle) => { setOnglet(cle); window.scrollTo(0, 0); };
 
   // Non-bento, no-option cart handlers
   const add = (id) => { setCart(p => ({ ...p, [id]: (p[id] || 0) + 1 })); setDerniere(id); };
@@ -2167,8 +2188,8 @@ function OrderPage() {
   // Meme ordre de cles que la carte, quel que soit l'ordre des choix : deux lignes identiques se regroupent.
   const dansLOrdre = (cles, sel) => Object.fromEntries(cles.filter(c => sel[c]).map(c => [c, sel[c]]));
 
-  const confirmItemOptions = (choisi) => {
-    const it = optionsCourant, selections = dansLOrdre(it.options.map(x => x.key), choisi), n = tete ? tete.qte : 1, t0 = Date.now();
+  const confirmItemOptions = (choisi, combien) => {
+    const it = optionsCourant, selections = dansLOrdre(it.options.map(x => x.key), choisi), n = tete ? tete.qte : Math.min(20, Math.max(1, combien || 1)), t0 = Date.now();
     setOptionSelections(prev => [...prev, ...Array.from({ length: n }, (_, x) => ({
       uid: `${it.id}-${t0}-${x}`,
       itemId: it.id,
@@ -2188,8 +2209,8 @@ function OrderPage() {
       return [...prev.slice(0, idx), ...prev.slice(idx + 1)];
     });
   };
-  const confirmBento = (choisi) => {
-    const it = customizerCourant, selections = dansLOrdre(MENU_OPTIONS[it.id].steps.map(x => x.key), choisi), n = tete ? tete.qte : 1, t0 = Date.now();
+  const confirmBento = (choisi, combien) => {
+    const it = customizerCourant, selections = dansLOrdre(MENU_OPTIONS[it.id].steps.map(x => x.key), choisi), n = tete ? tete.qte : Math.min(20, Math.max(1, combien || 1)), t0 = Date.now();
     setMenuSelections(prev => [...prev, ...Array.from({ length: n }, (_, x) => ({
       uid: `${it.id}-${t0}-${x}`,
       menuId: it.id,
@@ -2545,11 +2566,11 @@ function OrderPage() {
         )}
         <div ref={refOnglets} data-nr="m-onglets" role="tablist" style={{ display: "flex", gap: 8, overflowX: "auto", padding: "8px 10px", scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}>
           {RAYONS.map(([cle]) => (
-            <button key={cle} role="tab" data-onglet={cle} aria-selected={rayonVu === cle} onClick={() => allerAuRayon(cle)} style={{
+            <button key={cle} role="tab" data-onglet={cle} aria-selected={onglet === cle} onClick={() => choisirRayon(cle)} style={{
               flexShrink: 0, whiteSpace: "nowrap", minHeight: 44, padding: "0 14px", borderRadius: 22,
-              border: rayonVu === cle ? "2px solid #8B0000" : "1.5px solid #cfc7be",
-              background: rayonVu === cle ? "#8B0000" : "white", color: rayonVu === cle ? "white" : "#3a322c",
-              fontSize: pxM(15), fontWeight: 700, cursor: "pointer",
+              border: onglet === cle ? "2px solid #8B0000" : "1.5px solid #cfc7be",
+              background: onglet === cle ? "#8B0000" : "white", color: onglet === cle ? "white" : "#3a322c",
+              fontSize: pxM(16), fontWeight: 700, cursor: "pointer",
             }}>{T.sections[cle]}</button>
           ))}
         </div>
@@ -2562,50 +2583,49 @@ function OrderPage() {
         <BarreAssistant etroit lang={lang} px={(n) => Math.round(n * 0.84 * k)} onLignes={appliquerAssistant} />
       </div>}
 
-      {/* Menu */}
-      {!grand && <div data-nr="m-carte" style={{ maxWidth: 520, margin: "0 auto", padding: `16px 16px ${Math.round(130 * k)}px` }}>
-        <Section cle="menus" title={T.sections.menus} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
-          {MENU.menus.map(item => (
-            <BentoRow key={item.id} item={item} lang={lang} e={eM} b={bM}
-              count={bentoCount(item.id)}
-              onAdd={() => openCustomizer(item)}
-              onRemoveLast={() => removeBento(item.id)}
-            />
-          ))}
-        </Section>
-        <Section cle="plats" title={T.sections.plats} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
-          {MENU.plats.map(item => item.options
-            ? <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />
-            : <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />
-          )}
-        </Section>
-        <Section cle="banhMi" title={T.sections.banhMi} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
-          {MENU.banhMi.map(item => <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />)}
-        </Section>
-        <Section cle="boBun" title={T.sections.boBun} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
-          {MENU.boBun.map(item => <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />)}
-        </Section>
-        <Section cle="carte" title={T.sections.carte} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
-          {MENU.carte.map(item => item.options
-            ? <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />
-            : <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />
-          )}
-        </Section>
-        <Section cle="desserts" title={T.sections.desserts} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
-          {MENU.desserts.map(item => item.options
-            ? <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />
-            : <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />
-          )}
-        </Section>
-        <Section cle="boissons" title={T.sections.boissons} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
-          {MENU.boissons.map(item => <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />)}
-        </Section>
-        <Section cle="milkTea" title={T.sections.milkTea} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
-          {MENU.milkTea.map(item => <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />)}
-        </Section>
-        <Section cle="fruitTea" title={T.sections.fruitTea} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
-          {MENU.fruitTea.map(item => <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />)}
-        </Section>
+      {/* Telephone : les plats du rayon choisi, en tuiles. Un appui ajoute (ou ouvre les choix) ;
+          une tuile deja commandee porte sa quantite et ses boutons − / +. */}
+      {!grand && <div data-nr="m-carte" data-rayon={onglet} style={{
+        maxWidth: 520, margin: "0 auto", padding: `10px 12px ${Math.round(120 * k)}px`,
+        display: "grid", gridTemplateColumns: onglet === "menus" ? "1fr" : "1fr 1fr", gap: 10, alignItems: "stretch",
+      }}>
+        {platsOnglet.map(item => {
+          const nb = nbTuile(item);
+          const epuise = !!stock[item.id]?.sold_out;
+          const avecChoix = onglet === "menus" || !!item.options;
+          const sous = onglet === "menus" ? (lang === "zh" ? item.descZh : item.desc)
+            : (lang === "zh" ? item.name : (item.descZh ? null : item.desc));
+          const titre = onglet !== "menus" && lang === "zh" && item.descZh ? item.descZh : item.name;
+          const moins = () => (onglet === "menus" ? removeBento(item.id) : item.options ? removeLastOptionItem(item.id) : remove(item.id));
+          const rond = { width: 44, height: 44, borderRadius: 10, fontSize: 24, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer", flexShrink: 0 };
+          return (
+            <div key={item.id} data-nr="plat" data-id={item.id} style={{
+              background: "white", border: `2px solid ${nb ? "#8B0000" : "#d9d0c8"}`, borderRadius: 14,
+              display: "flex", flexDirection: "column", overflow: "hidden", opacity: epuise ? 0.5 : 1,
+            }}>
+              <button data-nr="plat-plus" disabled={epuise} onClick={() => toucherTuile(item)} style={{
+                flex: 1, textAlign: "left", background: "transparent", border: "none", fontFamily: "inherit", color: "#1a1410",
+                padding: "12px 12px 10px", display: "flex", flexDirection: "column", gap: 4, cursor: epuise ? "not-allowed" : "pointer",
+              }}>
+                <span data-nr="plat-nom" style={{ fontSize: pxM(19), fontWeight: 700, lineHeight: 1.2 }}>{item.emoji ? `${item.emoji} ` : ""}{titre}</span>
+                {sous && <span style={{ fontSize: pxM(15), color: "#5b524b", lineHeight: 1.3 }}>{sous}</span>}
+                <span style={{ marginTop: "auto", paddingTop: 4, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 6, flexWrap: "wrap" }}>
+                  <span style={{ fontSize: pxM(19), fontWeight: 700, color: "#8B0000" }}>{item.price.toFixed(2)}€</span>
+                  {epuise
+                    ? <span style={{ fontSize: pxM(14), fontWeight: 700, color: "#b91c1c" }}>{lang === "zh" ? "售完" : "Épuisé"}</span>
+                    : avecChoix && <span style={{ fontSize: pxM(13), fontWeight: 700, color: "#8B0000" }}>{lang === "zh" ? "需选择" : "avec choix"}</span>}
+                </span>
+              </button>
+              {nb > 0 && !epuise && (
+                <div data-nr="plat-compteur" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, borderTop: "2px solid #8B0000", background: "#fbeeee", padding: "6px 8px" }}>
+                  <button data-nr="plat-moins" aria-label={lang === "zh" ? "减一份" : "Retirer un"} onClick={moins} style={{ ...rond, border: "2px solid #1a1410", background: "white", color: "#1a1410" }}>−</button>
+                  <span data-nr="plat-nb" style={{ fontSize: pxM(20), fontWeight: 800, color: "#8B0000" }}>{nb}</span>
+                  <button data-nr="plat-encore" aria-label={lang === "zh" ? "加一份" : "Ajouter un"} onClick={() => toucherTuile(item)} style={{ ...rond, border: "2px solid #8B0000", background: "#8B0000", color: "white" }}>+</button>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>}
 
       {/* Connexion du mode comptoir (#order?comptoir=1) */}
@@ -2634,12 +2654,12 @@ function OrderPage() {
 
       {/* Customizer modal */}
       {customizerCourant && (
-        <MenuCustomizer key={tete ? tete.n : "manuel"} item={customizerCourant} initial={tete?.initial} lang={lang} onConfirm={confirmBento} onClose={() => { setCustomizerItem(null); finTete(); }} echelle={grand ? 1.25 * k : 1} texte={grand ? 1 : k} />
+        <MenuCustomizer key={tete ? tete.n : "manuel"} item={customizerCourant} initial={tete?.initial} lang={lang} onConfirm={confirmBento} onClose={() => { setCustomizerItem(null); finTete(); }} echelle={grand ? 1.25 * k : 1} texte={grand ? 1 : 1.1 * k} compact={!grand} quantite={!grand && !tete} />
       )}
 
       {/* Item options modal */}
       {optionsCourant && (
-        <ItemOptionsModal key={tete ? tete.n : "manuel"} item={optionsCourant} initial={tete?.initial} lang={lang} onConfirm={confirmItemOptions} onClose={() => { setOptionsItem(null); finTete(); }} echelle={grand ? 1.25 * k : 1} texte={grand ? 1 : k} />
+        <ItemOptionsModal key={tete ? tete.n : "manuel"} item={optionsCourant} initial={tete?.initial} lang={lang} onConfirm={confirmItemOptions} onClose={() => { setOptionsItem(null); finTete(); }} echelle={grand ? 1.25 * k : 1} texte={grand ? 1 : 1.1 * k} compact={!grand} quantite={!grand && !tete} />
       )}
 
       {/* Telephone : « Votre commande » — on y relit, on y change les quantites, on y choisit et on confirme */}
