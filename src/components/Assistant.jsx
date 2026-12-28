@@ -134,16 +134,17 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
       <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
         {Reco && (
           <button data-nr="assistant-micro" onClick={micro} disabled={attente} aria-label="micro"
-            style={{ width: h + 12, minHeight: h, borderRadius: 12, border: "2px solid #8B0000", background: ecoute ? "#8B0000" : "#fff", color: ecoute ? "#fff" : "#8B0000", opacity: attente ? 0.45 : 1, fontSize: px(26), cursor: "pointer", flexShrink: 0 }}>
+            className={ecoute ? "nr-pouls" : undefined}
+            style={{ width: etroit ? h : h + 12, minHeight: h, borderRadius: etroit ? "50%" : 12, border: etroit ? "none" : "2px solid #8B0000", boxShadow: etroit ? "0 4px 12px rgba(200,16,46,0.28)" : "none", background: ecoute ? (etroit ? "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)" : "#8B0000") : "#fff", color: ecoute ? "#fff" : "#8B0000", opacity: attente ? 0.45 : 1, fontSize: px(26), cursor: "pointer", flexShrink: 0 }}>
             {ecoute ? "■" : attente ? "…" : "🎤"}
           </button>
         )}
         <input data-nr="assistant-texte" value={texte} onChange={e => setTexte(e.target.value)} maxLength={400}
           onKeyDown={e => { if (e.key === "Enter") envoyer(); }}
           placeholder={ecoute ? T.ecoute : etroit ? (lang === "zh" ? "说或输入…" : "Dictez…") : T.invite}
-          style={{ flex: 1, minWidth: 0, minHeight: h, borderRadius: 12, border: "2px solid #c9bfb6", padding: "0 14px", fontSize: px(19), fontFamily: "inherit", background: "#fff", color: "#1c1c1c" }} />
+          style={{ flex: 1, minWidth: 0, minHeight: h, borderRadius: etroit ? h / 2 : 12, border: etroit ? "none" : "2px solid #c9bfb6", boxShadow: etroit ? "inset 0 0 0 1.5px #ecdcd0, 0 3px 10px rgba(120,40,20,0.10)" : "none", padding: etroit ? "0 18px" : "0 14px", fontSize: px(19), fontFamily: "inherit", background: "#fff", color: "#1c1c1c" }} />
         <button data-nr="assistant-envoyer" onClick={() => envoyer()} disabled={attente || !texte.trim()}
-          style={{ minHeight: h, padding: "0 18px", borderRadius: 12, border: "none", background: attente || !texte.trim() ? "#bbb" : "#8B0000", color: "#fff", fontSize: px(18), fontWeight: 700, fontFamily: "inherit", cursor: "pointer", flexShrink: 0 }}>
+          style={{ minHeight: h, padding: "0 18px", borderRadius: etroit ? h / 2 : 12, border: "none", background: attente || !texte.trim() ? (etroit ? "#d8cfc8" : "#bbb") : (etroit ? "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)" : "#8B0000"), color: "#fff", fontSize: px(18), fontWeight: 700, fontFamily: "inherit", cursor: "pointer", flexShrink: 0 }}>
           {attente ? T.cherche : T.ajouter}
         </button>
       </div>
