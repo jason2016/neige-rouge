@@ -15,6 +15,8 @@ const TX = {
     panne: "Assistant indisponible. Touchez les plats.",
     vite: "Trop de demandes. Attendez une minute.",
     micro: "Micro refusé ou indisponible. Tapez la commande.",
+    silence: "Je n'ai rien entendu. Touchez 🎤 et parlez, ou tapez la commande.",
+    relire: "Vérifiez le texte, puis touchez « Ajouter ». 🎤 pour continuer la phrase.",
     rien: "Aucun plat reconnu.", ajoutes: (n) => `${n} ajouté${n > 1 ? "s" : ""} au panier`,
     completer: (n) => `${n} à compléter`, epuise: "Épuisé", incompris: "Non reconnu", verifier: "Vérifiez le panier avant de commander.",
   },
@@ -25,6 +27,8 @@ const TX = {
     panne: "助手不可用，请直接点菜。",
     vite: "请求太多，请等一分钟。",
     micro: "麦克风不可用，请输入文字。",
+    silence: "没有听到声音。请按 🎤 再说一次，或直接输入。",
+    relire: "请核对文字，然后按「添加」。按 🎤 可以接着说。",
     rien: "没有识别到菜品。", ajoutes: (n) => `已加入 ${n} 份`,
     completer: (n) => `${n} 项需要选择`, epuise: "售罄", incompris: "未识别", verifier: "下单前请核对购物车。",
   },
@@ -38,7 +42,9 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
   const [attente, setAttente] = useState(false);
   const [bilan, setBilan] = useState(null);      // { ton: "ok" | "alerte", lignes: [string] }
   const reco = useRef(null);
-  useEffect(() => () => { try { reco.current?.abort(); } catch { /* deja arrete */ } }, []);
+  const finir = useRef(null);      // cloture de l'ecoute en cours (appelable par le garde-fou)
+  const garde = useRef(null);
+  useEffect(() => () => { clearTimeout(garde.current); try { reco.current?.abort(); } catch { /* deja arrete */ } }, []);
 
   const envoyer = async (phrase) => {
     const p = (phrase ?? texte).trim().slice(0, 400);
@@ -70,24 +76,56 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
     setBilan({ ton: (f.ajoutes || f.aCompleter) && !inc.length && !f.epuises.length ? "ok" : "alerte", lignes: out });
   };
 
+  // Ecoute continue : jusqu'a 3 s de silence, un appui sur ■, ou 30 s.
+  // Le micro n'envoie rien tout seul : sur telephone la reconnaissance s'arretait au premier silence
+  // (constate le 2026-12-28 : 7 caracteres envoyes, aucun plat). Le texte reste dans le champ, un nouvel
+  // appui sur le micro continue la phrase, et c'est « Ajouter » qui envoie.
+  // Toute fin d'ecoute laisse un message : jamais d'appui « sans reaction ».
   const micro = () => {
-    if (ecoute) { try { reco.current?.stop(); } catch { /* deja arrete */ } return; }
+    if (ecoute) {
+      try { reco.current?.stop(); } catch { /* deja arrete */ }
+      setTimeout(() => finir.current?.(), 1200);      // si le navigateur n'emet pas « end »
+      return;
+    }
+    try { reco.current?.abort(); } catch { /* rien en cours */ }
+    clearTimeout(garde.current);
+    const base = texte.trim();
     let r;
     try {
       r = new Reco();
       r.lang = lang === "zh" ? "zh-CN" : "fr-FR";
-      r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-    } catch { return setBilan({ ton: "alerte", lignes: [T.micro] }); }
-    let dernier = "", fini = false;
-    r.onresult = (e) => {
-      dernier = Array.from(e.results).map(x => x[0].transcript).join(" ").trim();
-      setTexte(dernier);
-      fini = e.results[e.results.length - 1].isFinal;
+      r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+    } catch (e) { return setBilan({ ton: "alerte", lignes: [`${T.micro} (${e?.name || "erreur"})`] }); }
+    let dernier = "", clos = false, erreur = "", silence = null;
+    const arreter = () => { try { r.stop(); } catch { /* deja arrete */ } setTimeout(() => clore(), 1200); };
+    const clore = () => {
+      if (clos) return;
+      clos = true; clearTimeout(garde.current); clearTimeout(silence); setEcoute(false);
+      if (finir.current === clore) finir.current = null;
+      if (erreur) setBilan({ ton: "alerte", lignes: [erreur === "no-speech" ? T.silence : `${T.micro} (${erreur})`] });
+      else if (dernier) setBilan({ ton: "info", lignes: [T.relire] });
+      else setBilan({ ton: "alerte", lignes: [T.silence] });
     };
-    r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") setBilan({ ton: "alerte", lignes: [T.micro] }); };
-    r.onend = () => { setEcoute(false); if (fini && dernier) envoyer(dernier); };
-    reco.current = r; setBilan(null); setTexte(""); setEcoute(true);
-    try { r.start(); } catch { setEcoute(false); setBilan({ ton: "alerte", lignes: [T.micro] }); }
+    r.onresult = (e) => {
+      if (clos) return;
+      // Certains navigateurs redonnent a chaque resultat toute la phrase depuis le debut : on ne la garde qu'une fois.
+      const morceaux = [];
+      for (const x of Array.from(e.results)) {
+        const t = (x[0]?.transcript || "").trim();
+        if (!t) continue;
+        const n = morceaux.length - 1;
+        if (n >= 0 && t.toLowerCase().startsWith(morceaux[n].toLowerCase())) morceaux[n] = t; else morceaux.push(t);
+      }
+      dernier = morceaux.join(" ");
+      clearTimeout(silence);
+      silence = setTimeout(arreter, 3000);      // 3 s sans nouveau mot : on s'arrete
+      setTexte((base ? base + " " : "") + dernier);
+    };
+    r.onerror = (e) => { if (e.error !== "aborted") erreur = e.error || "erreur"; };
+    r.onend = clore;
+    reco.current = r; finir.current = clore; setBilan(null); setEcoute(true);
+    garde.current = setTimeout(arreter, 30000);
+    try { r.start(); } catch (e) { erreur = e?.name || "erreur"; clore(); }
   };
 
   const h = Math.max(52, px(52));
@@ -96,8 +134,8 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
       <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
         {Reco && (
           <button data-nr="assistant-micro" onClick={micro} disabled={attente} aria-label="micro"
-            style={{ width: h + 12, minHeight: h, borderRadius: 12, border: "2px solid #8B0000", background: ecoute ? "#8B0000" : "#fff", color: ecoute ? "#fff" : "#8B0000", fontSize: px(26), cursor: "pointer", flexShrink: 0 }}>
-            {ecoute ? "■" : "🎤"}
+            style={{ width: h + 12, minHeight: h, borderRadius: 12, border: "2px solid #8B0000", background: ecoute ? "#8B0000" : "#fff", color: ecoute ? "#fff" : "#8B0000", opacity: attente ? 0.45 : 1, fontSize: px(26), cursor: "pointer", flexShrink: 0 }}>
+            {ecoute ? "■" : attente ? "…" : "🎤"}
           </button>
         )}
         <input data-nr="assistant-texte" value={texte} onChange={e => setTexte(e.target.value)} maxLength={400}
@@ -111,7 +149,7 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
       </div>
       {bilan && (
         <div data-nr="assistant-bilan" data-ton={bilan.ton} role="status"
-          style={{ marginTop: 8, padding: "10px 14px", borderRadius: 10, fontSize: px(17), lineHeight: 1.4, fontWeight: 600, background: bilan.ton === "ok" ? "#e8f5e9" : "#fff3cd", color: bilan.ton === "ok" ? "#1b5e20" : "#6b4e00", border: `1px solid ${bilan.ton === "ok" ? "#a5d6a7" : "#e0c36a"}` }}>
+          style={{ marginTop: 8, padding: "10px 14px", borderRadius: 10, fontSize: px(17), lineHeight: 1.4, fontWeight: 600, background: bilan.ton === "ok" ? "#e8f5e9" : bilan.ton === "info" ? "#e8f0fe" : "#fff3cd", color: bilan.ton === "ok" ? "#1b5e20" : bilan.ton === "info" ? "#123a7a" : "#6b4e00", border: `1px solid ${bilan.ton === "ok" ? "#a5d6a7" : bilan.ton === "info" ? "#a9c1ee" : "#e0c36a"}` }}>
           {bilan.lignes.map((l, i) => <div key={i}>{l}</div>)}
         </div>
       )}
