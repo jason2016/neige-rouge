@@ -1,0 +1,136 @@
+{
+ "_lisezmoi": [
+  "Base de connaissances de la carte : les facons dont un client ECRIT un plat, une quantite ou une option.",
+  "Sert a comprendre une commande tapee SANS appeler le modele (reponse immediate, aucun quota).",
+  "Tout ce qui n'est pas reconnu ici avec certitude part au modele (Qwen), comme avant.",
+  "Les ids, options et choix de menu viennent de carte.json (genere depuis src/App.jsx) ; ce fichier n'ajoute que des mots.",
+  "Rien ici ne decrit la composition d'un plat : seulement des noms. Ecriture libre (accents, majuscules, pluriels : normalises par le code).",
+  "Apres modification : python assistant/test_serveur.py, puis redeposer ce fichier a cote de serveur.py et redemarrer le service."
+ ],
+ "plats": {
+  "A": ["menu a", "formule a", "a套餐", "套餐a"],
+  "B": ["menu b", "formule b", "b套餐", "套餐b"],
+  "C": ["menu c", "formule c", "c套餐", "套餐c"],
+  "D": ["menu d", "formule d", "d套餐", "套餐d"],
+  "F": ["menu f", "formule f", "f套餐", "套餐f"],
+  "loclac": ["loc lac", "loclac", "lok lak", "loklak", "boeuf loc lac", "越式铁板牛肉饭", "铁板牛肉饭", "牛肉饭"],
+  "curry": ["curry cheese poulet croustillant", "curry cheese poulet", "curry cheese", "curry poulet", "poulet curry", "poulet au curry", "curry", "咖喱芝士脆皮鸡", "咖喱芝士鸡", "咖喱鸡"],
+  "soupe": ["soupe de raviolis", "soupe raviolis", "soupe aux raviolis", "soupe de ravioli", "soupe", "抄手汤", "抄手", "馄饨汤"],
+  "citron": ["poulet citronnelle", "poulet a la citronnelle", "poulet citronelle", "citronnelle", "香茅鸡"],
+  "bm-poulet": ["banh mi poulet", "bahn mi poulet", "banhmi poulet", "banh mi au poulet", "sandwich poulet", "鸡肉越南法棍", "鸡肉法棍"],
+  "bm-boeuf": ["banh mi boeuf", "bahn mi boeuf", "banhmi boeuf", "banh mi au boeuf", "banh mi beef", "sandwich boeuf", "牛肉越南法棍", "牛肉法棍"],
+  "bm-veg": ["banh mi vegetarien", "bahn mi vegetarien", "banhmi vegetarien", "banh mi vege", "banh mi veggie", "banh mi legumes", "sandwich vegetarien", "素越南法棍", "素法棍"],
+  "bm-poulet-croustillant": ["banh mi poulet croustillant", "bahn mi poulet croustillant", "banhmi poulet croustillant", "sandwich poulet croustillant", "脆皮鸡越南法棍", "脆皮鸡法棍"],
+  "bm-porc-caramel": ["banh mi porc caramel", "bahn mi porc caramel", "banhmi porc caramel", "banh mi porc au caramel", "sandwich porc caramel", "焦糖猪肉越南法棍", "焦糖猪肉法棍"],
+  "bm-porc-laque": ["banh mi porc laque", "bahn mi porc laque", "banhmi porc laque", "sandwich porc laque", "蜜汁烧猪越南法棍", "叉烧越南法棍", "叉烧法棍"],
+  "bobun-b": ["bo bun boeuf", "bobun boeuf", "bo bun au boeuf", "bobun au boeuf", "bo bun beef", "牛肉米粉沙拉", "牛肉米粉", "牛肉檬粉"],
+  "bobun-p": ["bo bun poulet", "bobun poulet", "bo bun au poulet", "bobun au poulet", "鸡肉米粉沙拉", "鸡肉米粉", "鸡肉檬粉"],
+  "bobun-v": ["bo bun vegetarien", "bobun vegetarien", "bo bun vege", "bo bun veggie", "bo bun legumes", "bobun legumes", "素米粉沙拉", "素米粉", "素檬粉"],
+  "pap": ["papillotes de crevettes", "papillotes crevettes", "papillotes", "papillote de crevette", "虾卷"],
+  "temp": ["tempura crevette", "tempura de crevette", "tempura", "crevettes tempura", "炸虾天妇罗", "天妇罗", "炸虾"],
+  "nems": ["nems poulet ou legumes", "nems", "nem", "春卷"],
+  "rav": ["raviolis poulet", "raviolis au poulet", "raviolis", "ravioli", "鸡肉饺子", "饺子"],
+  "salade-algues": ["salade d'algues", "salade algues", "salade aux algues", "algues", "海藻沙拉", "海藻"],
+  "port-poulet": ["poulet croustillant", "portion de poulet croustillant", "脆皮鸡"],
+  "port-nouilles": ["portion de nouilles", "portion nouilles", "nouilles", "面条"],
+  "port-riz-cant": ["portion de riz cantonais", "portion riz cantonais", "riz cantonais", "炒饭"],
+  "port-riz-blanc": ["portion de riz blanc", "portion riz blanc", "riz blanc", "riz nature", "白米饭", "白饭", "米饭"],
+  "coco": ["boule de coco", "boule coco", "椰子球"],
+  "fond": ["fondant au chocolat", "fondant chocolat", "fondant", "巧克力熔岩蛋糕", "熔岩蛋糕", "巧克力蛋糕"],
+  "mochi": ["mochi glace", "mochi", "冰麻薯", "麻薯"],
+  "coca": ["coca cola", "coca", "coke", "可口可乐", "可乐"],
+  "coca-zero": ["coca zero", "coca cola zero", "coke zero", "可口可乐零度", "零度可乐", "零度"],
+  "orangina": ["orangina", "橙味汽水"],
+  "oasis": ["oasis", "绿洲果汁", "绿洲"],
+  "perrier": ["perrier", "eau gazeuse", "eau petillante", "巴黎水", "气泡水"],
+  "icetea": ["ice tea", "icetea", "iced tea", "冰红茶"],
+  "mangue": ["jus de mangue", "jus mangue", "芒果汁"],
+  "coco-jus": ["jus de coco", "jus coco", "椰子汁", "椰汁"],
+  "litchi": ["jus de litchi", "jus litchi", "荔枝汁"],
+  "biere": ["biere", "beer", "啤酒"],
+  "eau": ["eau minerale", "eau plate", "bouteille d'eau", "eau", "矿泉水", "水"],
+  "mt-coco": ["the au lait coco", "the au lait a la coco", "the lait coco", "milk tea coco", "椰子奶茶", "椰奶茶"],
+  "mt-mangue": ["the au lait mangue", "the au lait a la mangue", "the lait mangue", "milk tea mangue", "芒果奶茶"],
+  "mt-fraise": ["the au lait fraise", "the au lait a la fraise", "the lait fraise", "milk tea fraise", "草莓奶茶"],
+  "mt-taro": ["the au lait taro", "the au lait au taro", "the lait taro", "milk tea taro", "芋头奶茶", "香芋奶茶"],
+  "ft-citron": ["the citron", "the au citron", "柠檬茶"],
+  "ft-mangue": ["the mangue", "the a la mangue", "芒果茶"],
+  "ft-fraise": ["the fraise", "the a la fraise", "草莓茶"],
+  "ft-passion": ["the fruit de la passion", "the fruits de la passion", "the passion", "the aux fruits de la passion", "百香果茶"],
+  "ft-litchi": ["the litchi", "the au litchi", "荔枝茶"]
+ },
+ "portions": {
+  "_lisezmoi": "Articles vendus par portion : « 2 nems » = 1 portion (le chiffre fait partie du nom). Un autre chiffre devant le nom est ambigu et part au modele.",
+  "pap": 4, "temp": 4, "nems": 2, "rav": 2
+ },
+ "plats_avec_option": [
+  {"mots": ["nems poulet", "nems au poulet", "鸡肉春卷"], "id": "nems", "options": {"type": "poulet"}},
+  {"mots": ["nems legumes", "nems aux legumes", "nems vegetarien", "蔬菜春卷"], "id": "nems", "options": {"type": "legumes"}}
+ ],
+ "options": {
+  "_lisezmoi": "cle d'option -> valeur -> mots. Ne s'applique qu'a un plat qui possede cette cle dans carte.json.",
+  "piquant": {
+   "non_piquant": ["non piquant", "non piquante", "pas piquant", "pas piquante", "sans piment", "pas epice", "pas epicee", "non epice", "不辣", "不要辣", "不加辣"],
+   "piquant": ["piquant", "piquante", "epice", "epicee", "avec piment", "辣", "加辣", "要辣"]
+  },
+  "spice": {
+   "non_piquant": ["non piquant", "pas piquant", "sans piment", "pas epice", "non epice", "不辣", "不要辣", "不加辣"],
+   "piquant": ["piquant", "epice", "avec piment", "辣", "加辣", "要辣"]
+  },
+  "coriandre": {
+   "sans": ["sans coriandre", "pas de coriandre", "不加香菜", "不要香菜"],
+   "avec": ["avec coriandre", "加香菜", "要香菜"]
+  },
+  "mayo": {
+   "sans": ["sans mayonnaise", "sans mayo", "pas de mayonnaise", "pas de mayo", "不加蛋黄酱", "不要蛋黄酱"],
+   "avec": ["avec mayonnaise", "avec mayo", "加蛋黄酱"]
+  },
+  "egg": {
+   "sans_egg": ["sans oeuf", "pas d'oeuf", "不加蛋", "不要蛋"],
+   "avec_egg": ["avec oeuf", "avec un oeuf", "加蛋"]
+  },
+  "ice": {
+   "no_ice": ["sans glace", "sans glacons", "pas de glace", "pas de glacons", "去冰", "不加冰", "不要冰"],
+   "ice": ["avec glace", "avec glacons", "加冰"]
+  },
+  "type": {
+   "poulet": ["poulet", "au poulet", "鸡肉"],
+   "legumes": ["legumes", "aux legumes", "蔬菜"]
+  },
+  "flavor": {
+   "mangue": ["mangue", "a la mangue", "芒果"],
+   "the_vert": ["the vert", "au the vert", "matcha", "抹茶"],
+   "coco": ["coco", "noix de coco", "a la coco", "椰子"],
+   "vanille": ["vanille", "a la vanille", "香草"],
+   "chocolat": ["chocolat", "au chocolat", "巧克力"]
+  }
+ },
+ "choix_de_menu": {
+  "_lisezmoi": "libelle exact du choix (carte.json) -> autres facons de l'ecrire. Le libelle lui-meme et sa traduction sont ajoutes par le code.",
+  "Riz": ["riz", "riz blanc", "riz nature", "白饭", "饭"],
+  "Riz cantonais": ["riz cantonais", "riz cantonnais"],
+  "Nouilles": ["nouilles", "面"],
+  "Salade d'algues": ["salade d'algues", "salade algues", "algues", "海藻"],
+  "Omelette nature": ["omelette nature", "omelette", "煎蛋"],
+  "Omelette piquant": ["omelette piquant", "omelette piquante", "omelette epicee", "辣煎蛋"],
+  "Poulet croustillant": ["poulet croustillant", "poulet"],
+  "Porc caramel": ["porc caramel", "porc au caramel"],
+  "Porc laqué": ["porc laque"],
+  "2 Nems poulet": ["nems poulet", "nems au poulet", "nems", "鸡肉春卷", "春卷"],
+  "3 Nems Poulet": ["nems poulet", "nems au poulet", "鸡肉春卷"],
+  "3 Nems Légumes": ["nems legumes", "nems aux legumes", "蔬菜春卷"],
+  "3 Raviolis": ["raviolis", "ravioli", "饺子"],
+  "2 Papillotes de crevettes": ["papillotes de crevettes", "papillotes", "虾卷"]
+ },
+ "quantites": {
+  "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8, "neuf": 9, "dix": 10,
+  "一": 1, "二": 2, "两": 2, "俩": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10
+ },
+ "mots_sans_effet": [
+  "bonjour", "bonsoir", "salut", "je", "j", "on", "nous", "voudrais", "voudrait", "veux", "veut", "vais", "va", "aimerais", "prendre", "prends", "prend",
+  "pour", "moi", "ce", "sera", "s", "il", "vous", "te", "plait", "svp", "stp", "merci", "de", "du", "des", "d", "la", "le", "les", "l", "au", "aux", "a",
+  "avec", "fois", "portion", "sur", "place", "emporter", "en",
+  "我", "要", "想", "来", "点", "请", "给", "谢", "的", "了", "吧", "好", "你", "您", "一下", "个", "份", "杯", "瓶", "罐", "碗", "只", "条", "块", "盘"
+ ],
+ "separateurs": ["et", "puis", "aussi", "plus", "ensuite", "和", "跟", "还", "有", "再", "加"]
+}

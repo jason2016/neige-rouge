@@ -39,7 +39,7 @@ class Essais(unittest.TestCase):
         Fausse.code, Fausse.contenu = 200, '{"lignes":[],"incompris":[]}'
         Fausse.vus.clear(); self.etat.par_ip.clear()
 
-    def poster(self, phrase="un coca", origine=ORIGINE, brut=None):
+    def poster(self, phrase="le plat du jour", origine=ORIGINE, brut=None):   # phrase que la base ne comprend pas : va au modele
         b = brut if brut is not None else json.dumps({"phrase": phrase}).encode()
         req = urllib.request.Request(self.url + "/commande", b, {"Content-Type": "application/json", **({"Origin": origine} if origine else {})})
         try:
@@ -118,7 +118,7 @@ class Essais(unittest.TestCase):
         code, c, _ = self.poster()
         self.assertEqual(Fausse.vus[0][0], "Bearer " + JETON)
         self.assertNotIn(JETON, json.dumps(c))
-        self.assertEqual(Fausse.vus[0][1]["messages"][1], {"role": "user", "content": "un coca"})
+        self.assertEqual(Fausse.vus[0][1]["messages"][1], {"role": "user", "content": "le plat du jour"})
 
     # --- /dicte : son -> texte. Le moteur est remplace par un faux ; aucun vrai modele ici.
     def dicter(self, son=b"RIFFfaux", origine=ORIGINE, requete=""):
@@ -172,6 +172,69 @@ class Essais(unittest.TestCase):
         self.assertIn(self.dicter(son=b"x" * (serveur.DICTE_MAX + 1))[0], (413, 0))
         self.assertEqual(self.dicter(son=b"")[0], 413)
         self.assertEqual(m.vus, [])                 # rien n'a ete transcrit
+
+    # --- base de connaissances (rapprocher.py) : commande tapee comprise sans modele ---
+    def _base(self):
+        import rapprocher
+        return rapprocher.charger(json.load(open(os.path.join(serveur.ICI, "carte.json"), encoding="utf-8")))
+
+    def _l(self, phrase):
+        r = self._base().analyser(phrase)
+        return r["sur"], [(x["id"], x["qte"], x["options"]) for x in r["lignes"]]
+
+    def test_base_phrases_comprises(self):
+        cas = {
+            "2 bo bun boeuf 1 coca": [("bobun-b", 2, {}), ("coca", 1, {})],
+            "Deux bò bún bœuf et un coca.": [("bobun-b", 2, {}), ("coca", 1, {})],
+            "Bonjour, je voudrais un loc lac et une eau minérale s'il vous plaît": [("loclac", 1, {}), ("eau", 1, {})],
+            "3 menus B avec riz cantonais": [("B", 3, {"base": "Riz cantonais"})],
+            "menu B nems poulet porc caramel riz cantonais": [("B", 1, {"side": "2 Nems poulet", "main": "Porc caramel", "base": "Riz cantonais"})],
+            "soupe de raviolis pas piquante": [("soupe", 1, {"piquant": "non_piquant"})],
+            "banh mi boeuf sans coriandre sans mayo piquant x2": [("bm-boeuf", 2, {"coriandre": "sans", "mayo": "sans", "spice": "piquant"})],
+            "coca x2, biere, 2 perrier": [("coca", 2, {}), ("biere", 1, {}), ("perrier", 2, {})],
+            "coca 33 cl et un coca": [("coca", 2, {})],
+            "两个牛肉法棍和一杯芒果奶茶": [("bm-boeuf", 2, {}), ("mt-mangue", 1, {})],
+            "B套餐 叉烧 炒饭": [("B", 1, {"main": "Porc laqué", "base": "Riz cantonais"})],
+            "抄手汤不辣": [("soupe", 1, {"piquant": "non_piquant"})],
+        }
+        for phrase, attendu in cas.items():
+            self.assertEqual(self._l(phrase), (True, attendu), phrase)
+
+    def test_base_une_portion_n_est_pas_une_quantite(self):
+        self.assertEqual(self._l("2 nems au poulet"), (True, [("nems", 1, {"type": "poulet"})]))
+        self.assertEqual(self._l("4个虾卷"), (True, [("pap", 1, {})]))
+        self.assertFalse(self._l("3 nems")[0])                    # 3 portions ou 3 pieces : au modele
+
+    def test_base_ne_tranche_pas_ce_qui_est_douteux(self):
+        for phrase in ["menu A et une salade d'algues", "menu F nems riz", "un bo bun beuf", "2 pizzas", "un the au lait",
+                       "non finalement pas de coca", "un coca non deux", "bonjour", ""]:
+            self.assertFalse(self._l(phrase)[0], phrase)
+        self.assertTrue(self._base().analyser("non finalement pas de coca")["ambigu"])
+
+    def test_base_ce_qu_elle_rend_passe_la_validation_de_la_carte(self):
+        b = self._base()
+        carte = b.carte
+        for i, noms in json.load(open(os.path.join(serveur.ICI, "connaissances.json"), encoding="utf-8"))["plats"].items():
+            for nom in noms:
+                r = b.analyser(nom)
+                self.assertTrue(r["sur"], nom)
+                self.assertEqual(r["lignes"][0]["id"], i, nom)
+                self.assertEqual(serveur.valider({"lignes": r["lignes"]}, carte)[2], 0, nom)
+
+    def test_phrase_comprise_par_la_base_ne_touche_ni_modele_ni_quota(self):
+        avant, compte = len(Fausse.vus), self.etat.compteur()
+        code, d, _ = self.poster("2 bo bun boeuf 1 coca")
+        self.assertEqual((code, d["etat"]), (200, "ok"))
+        self.assertEqual([(l["id"], l["qte"]) for l in d["lignes"]], [("bobun-b", 2), ("coca", 1)])
+        self.assertEqual(len(Fausse.vus), avant)
+        self.assertEqual(self.etat.compteur(), compte)
+
+    def test_modele_en_panne_la_base_sert_de_secours_sauf_si_elle_hesite(self):
+        Fausse.code = 503
+        code, d, _ = self.poster("un coca et une pizza")
+        self.assertEqual((d["etat"], [l["id"] for l in d.get("lignes", [])], d.get("incompris")), ("ok", ["coca"], ["pizza"]))
+        code, d, _ = self.poster("non finalement pas de coca")
+        self.assertEqual(d["etat"], "occupe")
 
     def test_sante_sans_jeton(self):
         with urllib.request.urlopen(self.url + "/sante", timeout=5) as r:

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import InstallPrompt from "./components/InstallPrompt";
 import { bloquerMiseAJour, operation } from "./components/miseAJour";
 import { SuiviPage, ComptoirPage, EcranPrets, ReglagePosteComptoir } from "./components/Suivi";
-import BarreAssistant from "./components/Assistant";
+import { AssistantFlottant } from "./components/Assistant";
 import { ASSISTANT_ACTIF } from "./components/assistantConfig";
 import { estPosteComptoir, activerPosteComptoir, demandeModeComptoir } from "./components/posteComptoir";
 import { sessionValide, connecterPersonnel, deconnecterPersonnel, fetchPersonnel, EVT_SESSION_EXPIREE, messageErreurConnexion } from "./components/sessionPersonnel";
@@ -2442,8 +2442,8 @@ function OrderPage() {
 
           <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(360px, 38%)" }}>
             {/* Carte : un rayon a la fois, en grandes tuiles */}
-            <div style={{ minHeight: 0, display: "flex", flexDirection: "column", borderRight: "2px solid #d9d0c8" }}>
-              {ASSISTANT_ACTIF && <BarreAssistant lang={lang} px={px} onLignes={appliquerAssistant} />}
+            <div style={{ minHeight: 0, display: "flex", flexDirection: "column", borderRight: "2px solid #d9d0c8", position: "relative" }}>
+              {ASSISTANT_ACTIF && <AssistantFlottant lang={lang} px={px} onLignes={appliquerAssistant} largeur={480} style={{ position: "absolute", right: 16, bottom: 16 }} />}
               <div data-nr="rayons" style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "12px 16px", flexShrink: 0 }}>
                 {RAYONS.map(([cle]) => (
                   <button key={cle} onClick={() => setOnglet(cle)} aria-pressed={onglet === cle} style={{
@@ -2585,10 +2585,9 @@ function OrderPage() {
 
       {!grand && <div data-nr="m-cale" style={{ height: hautTete }} />}
 
-      {/* Telephone : assistant (dictee ou saisie) — absent tant que le build n'a pas d'adresse */}
-      {!grand && ASSISTANT_ACTIF && <div style={{ maxWidth: 520, margin: "0 auto", paddingBottom: 4 }}>
-        <BarreAssistant etroit lang={lang} px={(n) => Math.round(n * 0.84 * k)} onLignes={appliquerAssistant} />
-      </div>}
+      {/* Telephone : assistant de saisie, en carre flottant au-dessus de la barre du panier — absent tant que le build n'a pas d'adresse */}
+      {!grand && ASSISTANT_ACTIF && <AssistantFlottant lang={lang} px={(n) => Math.round(n * 0.84 * k)} onLignes={appliquerAssistant}
+        style={{ position: "fixed", right: 12, bottom: "calc(92px + env(safe-area-inset-bottom))" }} />}
 
       {/* Telephone : les plats du rayon choisi, en tuiles. Un appui ajoute (ou ouvre les choix) ;
           une tuile deja commandee porte sa quantite et ses boutons − / +. */}

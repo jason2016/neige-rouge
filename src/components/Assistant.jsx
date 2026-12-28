@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ASSISTANT_URL } from "./assistantConfig";
+import { ASSISTANT_URL, ASSISTANT_VOIX } from "./assistantConfig";
 
 // Assistant de commande (comptoir grand ecran). Absent tant que VITE_ASSISTANT_URL n'est pas defini :
 // sans cette variable le composant n'est jamais rendu et aucune requete ne part.
@@ -13,6 +13,7 @@ const ENREG = typeof window !== "undefined" && !!(navigator.mediaDevices?.getUse
 
 const TX = {
   fr: {
+    saisie: "2 bo bun boeuf, 1 coca…",
     invite: "Dictez ou tapez la commande…", ajouter: "Ajouter", ecoute: "J'écoute…", cherche: "Je cherche…",
     occupe: "Assistant occupé. Réessayez dans un instant, ou touchez les plats.",
     quota: "Assistant indisponible pour aujourd'hui. Touchez les plats.",
@@ -26,6 +27,7 @@ const TX = {
     completer: (n) => `${n} à compléter`, epuise: "Épuisé", incompris: "Non reconnu", verifier: "Vérifiez le panier avant de commander.",
   },
   zh: {
+    saisie: "2 bo bun boeuf, 1 coca…",
     invite: "说出或输入要点的菜…", ajouter: "添加", ecoute: "正在听…", cherche: "正在识别…",
     occupe: "助手正忙，请稍后再试，或直接点菜。",
     quota: "助手今天不可用，请直接点菜。",
@@ -41,7 +43,7 @@ const TX = {
 };
 
 // etroit = telephone : invite courte, pour qu'elle ne soit pas coupee dans un champ de ~200 px.
-export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
+export default function BarreAssistant({ lang, px, onLignes, etroit = false, focus = false }) {
   const T = TX[lang] || TX.fr;
   const [texte, setTexte] = useState("");
   const [ecoute, setEcoute] = useState(false);
@@ -228,16 +230,16 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
   return (
     <div data-nr="assistant" style={{ padding: "12px 16px 0", flexShrink: 0 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
-        {(ENREG || Reco) && (
+        {ASSISTANT_VOIX && (ENREG || Reco) && (
           <button data-nr="assistant-micro" onClick={micro} disabled={attente} aria-label="micro"
             className={ecoute ? "nr-pouls" : undefined}
             style={{ width: etroit ? h : h + 12, minHeight: h, borderRadius: etroit ? "50%" : 12, border: etroit ? "none" : "2px solid #8B0000", boxShadow: etroit ? "0 4px 12px rgba(200,16,46,0.28)" : "none", background: ecoute ? (etroit ? "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)" : "#8B0000") : "#fff", color: ecoute ? "#fff" : "#8B0000", opacity: attente ? 0.45 : 1, fontSize: px(26), cursor: "pointer", flexShrink: 0 }}>
             {ecoute ? "■" : attente ? "…" : "🎤"}
           </button>
         )}
-        <input data-nr="assistant-texte" value={texte} onChange={e => setTexte(e.target.value)} maxLength={400}
+        <input data-nr="assistant-texte" autoFocus={focus} value={texte} onChange={e => setTexte(e.target.value)} maxLength={400}
           onKeyDown={e => { if (e.key === "Enter") envoyer(); }}
-          placeholder={ecoute ? (ENREG ? T.parlez : T.ecoute) : transcrit ? T.transcrit : etroit ? (lang === "zh" ? "说或输入…" : "Dictez…") : T.invite}
+          placeholder={ecoute ? (ENREG ? T.parlez : T.ecoute) : transcrit ? T.transcrit : etroit ? (ASSISTANT_VOIX ? (lang === "zh" ? "说或输入…" : "Dictez…") : T.saisie) : (ASSISTANT_VOIX ? T.invite : T.saisie)}
           style={{ flex: 1, minWidth: 0, minHeight: h, borderRadius: etroit ? h / 2 : 12, border: etroit ? "none" : "2px solid #c9bfb6", boxShadow: etroit ? "inset 0 0 0 1.5px #ecdcd0, 0 3px 10px rgba(120,40,20,0.10)" : "none", padding: etroit ? "0 18px" : "0 14px", fontSize: px(19), fontFamily: "inherit", background: "#fff", color: "#1c1c1c" }} />
         <button data-nr="assistant-envoyer" onClick={() => envoyer()} disabled={attente || !texte.trim()}
           style={{ minHeight: h, padding: "0 18px", borderRadius: etroit ? h / 2 : 12, border: "none", background: attente || !texte.trim() ? (etroit ? "#d8cfc8" : "#bbb") : (etroit ? "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)" : "#8B0000"), color: "#fff", fontSize: px(18), fontWeight: 700, fontFamily: "inherit", cursor: "pointer", flexShrink: 0 }}>
@@ -255,6 +257,27 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
           {bilan.lignes.map((l, i) => <div key={i}>{l}</div>)}
         </div>
       )}
+    </div>
+  );
+}
+
+// Assistant flottant : un petit carre dans un coin, qui ne prend aucune place dans la page.
+// Un appui ouvre un panneau de saisie au-dessus de lui ; un second appui (ou ×) le referme.
+// `style` place le carre (fixe sur telephone, absolu dans la colonne de la carte au comptoir).
+export function AssistantFlottant({ lang, px, onLignes, style, largeur = 400 }) {
+  const [ouvert, setOuvert] = useState(false);
+  return (
+    <div data-nr="assistant-flottant" style={{ zIndex: 110, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8, pointerEvents: "none", ...style }}>
+      {ouvert && (
+        <div data-nr="assistant-panneau" style={{ pointerEvents: "auto", width: `min(calc(100vw - 24px), ${largeur}px)`, background: "#fffaf5", borderRadius: 18, boxShadow: "0 12px 32px rgba(60,20,10,0.30)", paddingBottom: 12 }}>
+          <BarreAssistant etroit focus lang={lang} px={px} onLignes={onLignes} />
+        </div>
+      )}
+      <button data-nr="assistant-bouton" onClick={() => setOuvert(o => !o)} className="nr-press"
+        aria-expanded={ouvert} aria-label={lang === "zh" ? "打字点餐助手" : "Assistant : taper la commande"}
+        style={{ pointerEvents: "auto", width: 46, height: 46, borderRadius: 13, border: "none", cursor: "pointer", color: "#fff", fontFamily: "inherit", fontSize: ouvert ? 24 : 15, fontWeight: 800, lineHeight: 1, letterSpacing: 0.5, background: ouvert ? "#3a2a22" : "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)", boxShadow: "0 6px 16px rgba(200,16,46,0.35)" }}>
+        {ouvert ? "×" : "AI"}
+      </button>
     </div>
   );
 }

@@ -19,6 +19,7 @@ Journal : pas de phrase, pas de jeton, pas de son. Seulement longueur, duree, is
 Le son recu par /dicte n'est jamais ecrit sur disque : il est transcrit en memoire puis oublie.
 """
 import io, json, os, re, sys, threading, time, urllib.error, urllib.request
+import rapprocher
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -209,8 +210,31 @@ def demander(systeme, phrase):
     return json.loads(choix["message"]["content"])
 
 
-def traiter(etat, carte, systeme, phrase, max_jour):
-    """Renvoie (corps, issue pour le journal). Ne leve pas."""
+def traiter(etat, carte, systeme, phrase, max_jour, base=None):
+    """Renvoie (corps, issue pour le journal). Ne leve pas.
+
+    D'abord la base de connaissances (rapprocher.py) : si toute la phrase y est comprise sans ambiguite,
+    on repond tout de suite, sans modele ni quota. Sinon le modele. Et si le modele ne repond pas
+    (occupe, quota, panne), on rend ce que la base a reconnu plutot que rien — sauf si elle hesitait."""
+    loc = None
+    if base is not None:
+        try:
+            loc = base.analyser(phrase)
+        except Exception as e:                       # la base ne doit jamais empecher le modele de repondre
+            print("%s base:%s" % (time.strftime("%F %T"), type(e).__name__), flush=True)
+    if loc and loc["sur"]:
+        lignes, _, rejets = valider({"lignes": loc["lignes"], "incompris": []}, carte)
+        if lignes and not rejets:
+            return {"etat": "ok", "lignes": lignes, "incompris": []}, "ok base l=%d" % len(lignes)
+    corps, issue = _modele(etat, carte, systeme, phrase, max_jour)
+    if corps.get("etat") != "ok" and loc and loc["lignes"] and not loc["ambigu"]:
+        lignes, _, rejets = valider({"lignes": loc["lignes"], "incompris": []}, carte)
+        if lignes and not rejets:
+            return {"etat": "ok", "lignes": lignes, "incompris": loc["inconnus"][:10]}, "ok secours(%s) l=%d" % (issue, len(lignes))
+    return corps, issue
+
+
+def _modele(etat, carte, systeme, phrase, max_jour):
     if etat.compteur() >= max_jour:
         return {"etat": "quota"}, "quota_local"
     if not etat.verrou.acquire(timeout=ATTENTE_MAX):
@@ -239,7 +263,7 @@ def traiter(etat, carte, systeme, phrase, max_jour):
     return {"etat": "ok", "lignes": lignes, "incompris": inc}, "ok l=%d r=%d" % (len(lignes), rejets)
 
 
-def fabrique(etat, carte, systeme, origines, max_jour, dictee):
+def fabrique(etat, carte, systeme, origines, max_jour, dictee, base=None):
     class H(BaseHTTPRequestHandler):
         server_version = "nr-assistant"
         def log_message(self, *a): pass
@@ -309,7 +333,7 @@ def fabrique(etat, carte, systeme, origines, max_jour, dictee):
             if etat.trop_vite(self._ip()):
                 print("%s trop_vite" % time.strftime("%F %T"), flush=True)
                 return self._rep(429, {"etat": "trop_vite"}, o)
-            corps, issue = traiter(etat, carte, systeme, phrase.strip(), max_jour)
+            corps, issue = traiter(etat, carte, systeme, phrase.strip(), max_jour, base)
             print("%s car=%d %.1fs %s" % (time.strftime("%F %T"), len(phrase), time.time() - t0, issue), flush=True)
             self._rep(200, corps, o)
     return H
@@ -323,9 +347,10 @@ def creer(dossier=ICI):
     max_jour = int(os.environ.get("ASSISTANT_MAX_JOUR", "90"))
     etat = Etat(dossier)
     dictee = Dictee(carte)
+    base = rapprocher.charger(carte) if os.environ.get("ASSISTANT_BASE", "1") == "1" else None
     srv = ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("ASSISTANT_PORT", "8920"))),
-                              fabrique(etat, carte, systeme, origines, max_jour, dictee))
-    srv.dictee = dictee
+                              fabrique(etat, carte, systeme, origines, max_jour, dictee, base))
+    srv.dictee = dictee; srv.base = base
     return srv, etat
 
 
