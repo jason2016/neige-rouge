@@ -1661,47 +1661,47 @@ function AdminPanel() {
 }
 
 
-function ItemRow({ item, lang, qty, onAdd, onRemove, soldOut }) {
+// e = echelle du texte, b = cote des boutons +/− (page de commande sur telephone : plus grands).
+function ItemRow({ item, lang, qty, onAdd, onRemove, soldOut, e = 1, b = 28 }) {
+  const f = (n) => Math.round(n * e * 10) / 10;
+  const rond = { width: b, height: b, borderRadius: "50%", fontSize: Math.round(b * 0.57), display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, padding: 0, flexShrink: 0 };
   return (
-    <div style={{
+    <div data-nr="plat" data-id={item.id} style={{
       display: "flex", justifyContent: "space-between", alignItems: "center",
       padding: "14px 0", borderBottom: "1px solid rgba(139,0,0,0.08)",
       opacity: soldOut ? 0.55 : 1,
     }}>
       <div style={{ flex: 1, minWidth: 0, paddingRight: 12 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-          <span style={{ fontWeight: 700, fontSize: 15, color: "#1a1a1a" }}>
+          <span style={{ fontWeight: 700, fontSize: f(15), color: "#1a1a1a" }}>
             {item.emoji ? `${item.emoji} ` : ""}{item.name}
           </span>
-          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: "#8B0000", fontSize: 14 }}>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: "#8B0000", fontSize: f(14) }}>
             {item.price.toFixed(2)}€
           </span>
-          {soldOut && <span style={{ background: "#fee2e2", color: "#dc2626", borderRadius: 4, padding: "1px 7px", fontSize: 11, fontWeight: 700 }}>
+          {soldOut && <span style={{ background: "#fee2e2", color: "#dc2626", borderRadius: 4, padding: "1px 7px", fontSize: f(11), fontWeight: 700 }}>
             {lang === "zh" ? "售完" : "Épuisé"}
           </span>}
         </div>
-        <div style={{ fontSize: 12.5, color: "#888", marginTop: 3, lineHeight: 1.4 }}>
+        <div style={{ fontSize: f(12.5), color: e > 1 ? "#6b6b6b" : "#888", marginTop: 3, lineHeight: 1.4 }}>
           {lang === "zh" && item.descZh ? item.descZh : item.desc}
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
         {qty > 0 && !soldOut && (
           <>
-            <button onClick={() => onRemove(item.id)} style={{
-              width: 28, height: 28, borderRadius: "50%", border: "1.5px solid #ccc",
-              background: "white", color: "#666", fontSize: 16, cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1,
+            <button data-nr="plat-moins" aria-label={lang === "zh" ? "减一份" : "Retirer un"} onClick={() => onRemove(item.id)} style={{
+              ...rond, border: "1.5px solid #ccc", background: "white", color: "#666", cursor: "pointer",
             }}>−</button>
-            <span style={{ width: 24, textAlign: "center", fontWeight: 700, fontSize: 15, color: "#8B0000" }}>{qty}</span>
+            <span data-nr="plat-nb" style={{ minWidth: 24, textAlign: "center", fontWeight: 700, fontSize: f(15), color: "#8B0000" }}>{qty}</span>
           </>
         )}
-        <button onClick={() => !soldOut && onAdd(item.id)} disabled={soldOut} style={{
-          width: 28, height: 28, borderRadius: "50%",
+        <button data-nr="plat-plus" aria-label={lang === "zh" ? "加一份" : "Ajouter"} onClick={() => !soldOut && onAdd(item.id)} disabled={soldOut} style={{
+          ...rond,
           border: soldOut ? "1.5px solid #ddd" : qty > 0 ? "1.5px solid #8B0000" : "1.5px solid #ccc",
           background: soldOut ? "#f5f5f5" : qty > 0 ? "#8B0000" : "white",
           color: soldOut ? "#ccc" : qty > 0 ? "white" : "#666",
-          fontSize: 16, cursor: soldOut ? "not-allowed" : "pointer",
-          display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1,
+          cursor: soldOut ? "not-allowed" : "pointer",
         }}>+</button>
       </div>
     </div>
@@ -1709,29 +1709,31 @@ function ItemRow({ item, lang, qty, onAdd, onRemove, soldOut }) {
 }
 
 // Bento menu row — opens MenuCustomizer on +, removes last selection on −
-function BentoRow({ item, lang, count, onAdd, onRemoveLast }) {
+function BentoRow({ item, lang, count, onAdd, onRemoveLast, e = 1, b = 28 }) {
+  const f = (n) => Math.round(n * e * 10) / 10;
+  const rond = { width: b, height: b, borderRadius: "50%", fontSize: Math.round(b * 0.57), cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, padding: 0, flexShrink: 0 };
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 0", borderBottom: "1px solid rgba(139,0,0,0.08)" }}>
+    <div data-nr="plat" data-id={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 0", borderBottom: "1px solid rgba(139,0,0,0.08)" }}>
       <div style={{ flex: 1, minWidth: 0, paddingRight: 12, cursor: "pointer" }} onClick={onAdd}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-          <span style={{ fontWeight: 700, fontSize: 15, color: "#1a1a1a" }}>{item.name}</span>
-          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: "#8B0000", fontSize: 14 }}>{item.price.toFixed(2)}€</span>
+          <span style={{ fontWeight: 700, fontSize: f(15), color: "#1a1a1a" }}>{item.name}</span>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: "#8B0000", fontSize: f(14) }}>{item.price.toFixed(2)}€</span>
         </div>
-        <div style={{ fontSize: 12.5, color: "#888", marginTop: 3, lineHeight: 1.4 }}>
+        <div style={{ fontSize: f(12.5), color: e > 1 ? "#6b6b6b" : "#888", marginTop: 3, lineHeight: 1.4 }}>
           {lang === "zh" ? item.descZh : item.desc}
         </div>
-        <div style={{ fontSize: 12, color: "#8B0000", marginTop: 4, fontWeight: 500 }}>
+        <div style={{ fontSize: f(12), color: "#8B0000", marginTop: 4, fontWeight: 500 }}>
           {lang === "zh" ? "点击选择配置 →" : "Personnaliser →"}
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
         {count > 0 && (
           <>
-            <button onClick={e => { e.stopPropagation(); onRemoveLast(); }} style={{ width: 28, height: 28, borderRadius: "50%", border: "1.5px solid #ccc", background: "white", color: "#666", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>−</button>
-            <span style={{ width: 24, textAlign: "center", fontWeight: 700, fontSize: 15, color: "#8B0000" }}>{count}</span>
+            <button data-nr="plat-moins" aria-label={lang === "zh" ? "减一份" : "Retirer un"} onClick={ev => { ev.stopPropagation(); onRemoveLast(); }} style={{ ...rond, border: "1.5px solid #ccc", background: "white", color: "#666" }}>−</button>
+            <span data-nr="plat-nb" style={{ minWidth: 24, textAlign: "center", fontWeight: 700, fontSize: f(15), color: "#8B0000" }}>{count}</span>
           </>
         )}
-        <button onClick={onAdd} style={{ width: 28, height: 28, borderRadius: "50%", border: count > 0 ? "1.5px solid #8B0000" : "1.5px solid #ccc", background: count > 0 ? "#8B0000" : "white", color: count > 0 ? "white" : "#666", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>+</button>
+        <button data-nr="plat-plus" aria-label={lang === "zh" ? "选择配置" : "Personnaliser"} onClick={onAdd} style={{ ...rond, border: count > 0 ? "1.5px solid #8B0000" : "1.5px solid #ccc", background: count > 0 ? "#8B0000" : "white", color: count > 0 ? "white" : "#666" }}>+</button>
       </div>
     </div>
   );
@@ -1747,8 +1749,8 @@ const listeChoix = (echelle) => (echelle > 1
   : { display: "flex", flexDirection: "column", gap: 8 });
 
 // Bottom-sheet modal for bento menu customization
-function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial }) {
-  const fs = (n) => Math.round(n * echelle);
+function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, texte = 1 }) {
+  const fs = (n) => Math.round(n * echelle * texte);
   const config = MENU_OPTIONS[item.id];
   const steps = config.steps;
   const [step, setStep] = useState(() => { const n = steps.findIndex(e => !(initial || {})[e.key]); return n < 0 ? steps.length - 1 : n; });
@@ -1859,8 +1861,8 @@ function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial }
   );
 }
 
-function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial }) {
-  const fs = (n) => Math.round(n * echelle);
+function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial, texte = 1 }) {
+  const fs = (n) => Math.round(n * echelle * texte);
   const [selections, setSelections] = useState(initial || {});
   // Conditional groups: a group with showIf renders only when its predicate holds
   // against the current selections (e.g. Bubble Tea flavor/ice appear only after "Oui").
@@ -1951,11 +1953,11 @@ function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial
   );
 }
 
-function Section({ title, children }) {
+function Section({ title, children, cle, e = 1, marge = 0 }) {
   return (
-    <div style={{ marginBottom: 28 }}>
+    <div data-rayon={cle} style={{ marginBottom: 28, scrollMarginTop: marge }}>
       <div style={{
-        fontSize: 13, fontWeight: 700, textTransform: "uppercase", letterSpacing: 3,
+        fontSize: Math.round(13 * e), fontWeight: 700, textTransform: "uppercase", letterSpacing: e > 1 ? 2 : 3,
         color: "#8B0000", marginBottom: 12, paddingBottom: 8,
         borderBottom: "2px solid #8B0000",
       }}>{title}</div>
@@ -2085,6 +2087,9 @@ function OrderPage() {
   const setTaille = (n) => { setTailleEtat(n); try { localStorage.setItem(CLE_TAILLE, String(n)); } catch { /* stockage indisponible */ } };
   const k = TAILLES[taille - 1];
   const px = (n) => Math.round(n * k);
+  const eM = 1.07 * k;                                  // telephone : texte de la carte (16 px au plus petit reglage)
+  const bM = Math.round(40 * Math.min(k, 1.2));         // telephone : boutons +/− (40 px au moins)
+  const pxM = (n) => Math.round(n * k);
   const [onglet, setOnglet] = useState("menus");
   const [derniere, setDerniere] = useState(null);       // cle de la ligne qui vient de changer
   const [viderDemande, setViderDemande] = useState(false);
@@ -2095,6 +2100,50 @@ function OrderPage() {
 
   const T = t[lang];
   const flatItems = [...MENU.plats, ...MENU.banhMi, ...MENU.boBun, ...MENU.carte, ...MENU.desserts, ...MENU.boissons, ...MENU.milkTea, ...MENU.fruitTea];
+
+  // Telephone : onglets de rayons fixes en haut. Un appui fait defiler jusqu'au rayon ; en defilant,
+  // l'onglet du rayon affiche s'allume. La hauteur de l'en-tete fixe est mesuree, jamais supposee.
+  const refTete = useRef(null);
+  const refOnglets = useRef(null);
+  const [hautTete, setHautTete] = useState(0);
+  const [rayonVu, setRayonVu] = useState("menus");
+  const rayonVise = useRef(null);                       // rayon demande par un appui, tant que le defilement dure
+  useEffect(() => {
+    if (grand) return undefined;
+    const mesurer = () => { if (refTete.current) setHautTete(refTete.current.getBoundingClientRect().height); };
+    const suivre = () => {
+      const bas = refTete.current ? refTete.current.getBoundingClientRect().bottom : 0;
+      // Aucun rayon n'a encore atteint l'en-tete (haut de page, assistant affiche au-dessus) : c'est le premier.
+      const rayons = document.querySelectorAll("[data-rayon]");
+      let vu = rayons.length ? rayons[0].dataset.rayon : null;
+      for (const el of rayons) if (el.getBoundingClientRect().top - bas <= 14) vu = el.dataset.rayon;
+      // Bas de page atteint : le dernier rayon est trop court pour monter jusqu'a l'en-tete.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+        const tous = document.querySelectorAll("[data-rayon]");
+        if (tous.length) vu = rayonVise.current || tous[tous.length - 1].dataset.rayon;
+      }
+      if (rayonVise.current) { if (vu === rayonVise.current) rayonVise.current = null; else return; }
+      if (vu) setRayonVu(vu);
+    };
+    mesurer(); suivre();
+    const fin = () => { rayonVise.current = null; suivre(); };
+    window.addEventListener("scroll", suivre, { passive: true });
+    window.addEventListener("scrollend", fin);
+    window.addEventListener("resize", mesurer);
+    return () => { window.removeEventListener("scroll", suivre); window.removeEventListener("scrollend", fin); window.removeEventListener("resize", mesurer); };
+  }, [grand, taille, lang, modeComptoir]);
+  useEffect(() => {      // l'onglet allume reste visible dans la rangee
+    const r = refOnglets.current, o = r && r.querySelector(`[data-onglet="${rayonVu}"]`);
+    if (o) r.scrollLeft = o.offsetLeft - (r.clientWidth - o.offsetWidth) / 2;
+  }, [rayonVu]);
+  const allerAuRayon = (cle) => {
+    const el = document.querySelector(`[data-rayon="${cle}"]`);
+    if (!el) return;
+    rayonVise.current = cle; setRayonVu(cle);
+    const doux = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - HAUT_RECETTE - hautTete - 8), behavior: doux ? "smooth" : "auto" });
+    setTimeout(() => { if (rayonVise.current === cle) rayonVise.current = null; }, 1500);   // garde-fou si « scrollend » n'existe pas
+  };
 
   // Non-bento, no-option cart handlers
   const add = (id) => { setCart(p => ({ ...p, [id]: (p[id] || 0) + 1 })); setDerniere(id); };
@@ -2225,6 +2274,7 @@ function OrderPage() {
     setMenuSelections(p => p.filter(e => e.uid !== u));
     setOptionSelections(p => p.filter(e => e.uid !== u));
   };
+  useEffect(() => { if (cartCount === 0 && showConfirm) setShowConfirm(false); }, [cartCount, showConfirm]);
   const vider = () => {
     setCart({}); setMenuSelections([]); setOptionSelections([]);
     setOrderType(null); setOrderTypeMissing(false); setSubmitError(""); setViderDemande(false);
@@ -2339,7 +2389,7 @@ function OrderPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#faf8f5", fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div style={{ minHeight: "100vh", boxSizing: "border-box", paddingTop: grand ? 0 : HAUT_RECETTE, background: "#faf8f5", fontFamily: "'Inter', -apple-system, sans-serif" }}>
       <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet" />
       {grand && (
         <div data-nr="comptoir-grand" style={{ height: "100dvh", boxSizing: "border-box", paddingTop: HAUT_RECETTE, display: "flex", flexDirection: "column", overflow: "hidden", fontFamily: POLICE_GRAND, color: "#1a1410", background: "#f6f3ef" }}>
@@ -2463,77 +2513,98 @@ function OrderPage() {
           </div>
         </div>
       )}
-      {/* Compact header */}
-      {!grand && <div style={{
-        background: "linear-gradient(135deg, #8B0000 0%, #5c0000 100%)",
-        padding: "16px 20px", textAlign: "center", position: "relative",
-      }}>
-        <a href="#" style={{ position: "absolute", top: 16, left: 16, color: "rgba(255,255,255,0.8)", textDecoration: "none", fontSize: 14 }}>←</a>
-        <button onClick={() => setLang(lang === "fr" ? "zh" : "fr")} style={{
-          position: "absolute", top: 14, right: 16,
-          background: "rgba(255,255,255,0.15)", border: "none", color: "rgba(255,255,255,0.9)",
-          padding: "4px 10px", borderRadius: 12, fontSize: 11, fontWeight: 600, cursor: "pointer",
-        }}>{T.switchLang}</button>
-        <h1 style={{
-          fontFamily: lang === "zh" ? "'Noto Serif SC', serif" : "'Playfair Display', serif",
-          fontSize: 22, fontWeight: 900, color: "white", margin: 0,
-        }}>{lang === "fr" ? "Commander" : "点餐"}</h1>
+      {/* Telephone : en-tete fixe (retour, taille du texte, langue) + onglets des rayons */}
+      {/* « fixed » et non « sticky » : #root a overflow-x:hidden (index.css), ce qui desactive sticky. */}
+      {!grand && <div ref={refTete} data-nr="m-tete" style={{ position: "fixed", top: HAUT_RECETTE, left: 0, right: 0, zIndex: 90, background: "#faf8f5", boxShadow: "0 2px 8px rgba(0,0,0,0.10)" }}>
+        <div style={{ background: "linear-gradient(135deg, #8B0000 0%, #5c0000 100%)", padding: "8px 10px", display: "flex", alignItems: "center", gap: 6 }}>
+          <a href="#" data-nr="m-retour" aria-label={lang === "fr" ? "Retour" : "返回"} style={{ color: "white", textDecoration: "none", fontSize: 22, lineHeight: 1, minWidth: 36, minHeight: 40, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>←</a>
+          <h1 style={{
+            fontFamily: lang === "zh" ? "'Noto Serif SC', serif" : "'Playfair Display', serif",
+            fontSize: 17, fontWeight: 900, color: "white", margin: 0, flex: 1, minWidth: 0, whiteSpace: "nowrap",
+          }}>{lang === "fr" ? "Commander" : "点餐"}</h1>
+          <div data-nr="m-taille" role="group" aria-label={lang === "fr" ? "Taille du texte" : "字号"} style={{ display: "flex", border: "1.5px solid rgba(255,255,255,0.85)", borderRadius: 8, overflow: "hidden", flexShrink: 0 }}>
+            {[1, 2, 3].map(n => <button key={n} onClick={() => setTaille(n)} aria-pressed={taille === n} style={{
+              border: "none", background: taille === n ? "white" : "transparent", color: taille === n ? "#8B0000" : "white",
+              padding: "0 6px", minHeight: 40, minWidth: 34, fontSize: 12 + n * 2, fontWeight: 800, cursor: "pointer",
+            }}>{["A", "A+", "A++"][n - 1]}</button>)}
+          </div>
+          <button data-nr="m-langue" onClick={() => setLang(lang === "fr" ? "zh" : "fr")} style={{
+            background: "rgba(255,255,255,0.18)", border: "1.5px solid rgba(255,255,255,0.85)", color: "white",
+            padding: "0 12px", minHeight: 40, borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: "pointer", flexShrink: 0,
+          }}>{T.switchLang}</button>
+        </div>
         {modeComptoir && (
-          <div data-nr="badge-comptoir" style={{ display: "inline-block", marginTop: 6, background: "#facc15", color: "#1a1a1a", fontSize: 12, fontWeight: 800, padding: "3px 10px", borderRadius: 10 }}>
-            🧾 {lang === "fr" ? "Mode comptoir" : "柜台模式"}
-            {comptoirExpire && <button onClick={() => setConnexionComptoir(true)} data-nr="reconnecter" style={{ marginLeft: 8, border: "none", background: "#b45309", color: "white", borderRadius: 8, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>
-              {lang === "fr" ? "session expirée — se reconnecter" : "登录已过期 — 重新登录"}
-            </button>}
+          <div style={{ textAlign: "center", padding: "6px 10px 0" }}>
+            <span data-nr="badge-comptoir" style={{ display: "inline-block", background: "#facc15", color: "#1a1a1a", fontSize: 12, fontWeight: 800, padding: "3px 10px", borderRadius: 10 }}>
+              🧾 {lang === "fr" ? "Mode comptoir" : "柜台模式"}
+              {comptoirExpire && <button onClick={() => setConnexionComptoir(true)} data-nr="reconnecter" style={{ marginLeft: 8, border: "none", background: "#b45309", color: "white", borderRadius: 8, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>
+                {lang === "fr" ? "session expirée — se reconnecter" : "登录已过期 — 重新登录"}
+              </button>}
+            </span>
           </div>
         )}
+        <div ref={refOnglets} data-nr="m-onglets" role="tablist" style={{ display: "flex", gap: 8, overflowX: "auto", padding: "8px 10px", scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}>
+          {RAYONS.map(([cle]) => (
+            <button key={cle} role="tab" data-onglet={cle} aria-selected={rayonVu === cle} onClick={() => allerAuRayon(cle)} style={{
+              flexShrink: 0, whiteSpace: "nowrap", minHeight: 44, padding: "0 14px", borderRadius: 22,
+              border: rayonVu === cle ? "2px solid #8B0000" : "1.5px solid #cfc7be",
+              background: rayonVu === cle ? "#8B0000" : "white", color: rayonVu === cle ? "white" : "#3a322c",
+              fontSize: pxM(15), fontWeight: 700, cursor: "pointer",
+            }}>{T.sections[cle]}</button>
+          ))}
+        </div>
+      </div>}
+
+      {!grand && <div data-nr="m-cale" style={{ height: hautTete }} />}
+
+      {/* Telephone : assistant (dictee ou saisie) — absent tant que le build n'a pas d'adresse */}
+      {!grand && ASSISTANT_ACTIF && <div style={{ maxWidth: 520, margin: "0 auto", paddingBottom: 4 }}>
+        <BarreAssistant etroit lang={lang} px={(n) => Math.round(n * 0.84 * k)} onLignes={appliquerAssistant} />
       </div>}
 
       {/* Menu */}
-      {!grand && <div style={{ maxWidth: 520, margin: "0 auto", padding: "16px 16px 140px" }}>
-        <Section title={T.sections.menus}>
+      {!grand && <div data-nr="m-carte" style={{ maxWidth: 520, margin: "0 auto", padding: `16px 16px ${Math.round(130 * k)}px` }}>
+        <Section cle="menus" title={T.sections.menus} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
           {MENU.menus.map(item => (
-            <BentoRow key={item.id} item={item} lang={lang}
+            <BentoRow key={item.id} item={item} lang={lang} e={eM} b={bM}
               count={bentoCount(item.id)}
               onAdd={() => openCustomizer(item)}
               onRemoveLast={() => removeBento(item.id)}
             />
           ))}
         </Section>
-        <Section title={T.sections.plats}>
+        <Section cle="plats" title={T.sections.plats} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
           {MENU.plats.map(item => item.options
-            ? <ItemRow key={item.id} item={item} lang={lang} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />
-            : <ItemRow key={item.id} item={item} lang={lang} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />
+            ? <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />
+            : <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />
           )}
         </Section>
-        <Section title={T.sections.banhMi}>
-          {MENU.banhMi.map(item => <ItemRow key={item.id} item={item} lang={lang}
-            qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />)}
+        <Section cle="banhMi" title={T.sections.banhMi} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
+          {MENU.banhMi.map(item => <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />)}
         </Section>
-        <Section title={T.sections.boBun}>
-          {MENU.boBun.map(item => <ItemRow key={item.id} item={item} lang={lang} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />)}
+        <Section cle="boBun" title={T.sections.boBun} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
+          {MENU.boBun.map(item => <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />)}
         </Section>
-        <Section title={T.sections.carte}>
+        <Section cle="carte" title={T.sections.carte} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
           {MENU.carte.map(item => item.options
-            ? <ItemRow key={item.id} item={item} lang={lang} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />
-            : <ItemRow key={item.id} item={item} lang={lang} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />
+            ? <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />
+            : <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />
           )}
         </Section>
-        <Section title={T.sections.desserts}>
+        <Section cle="desserts" title={T.sections.desserts} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
           {MENU.desserts.map(item => item.options
-            ? <ItemRow key={item.id} item={item} lang={lang} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />
-            : <ItemRow key={item.id} item={item} lang={lang} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />
+            ? <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />
+            : <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />
           )}
         </Section>
-        <Section title={T.sections.boissons}>
-          {MENU.boissons.map(item => <ItemRow key={item.id} item={item} lang={lang} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />)}
+        <Section cle="boissons" title={T.sections.boissons} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
+          {MENU.boissons.map(item => <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={cart[item.id] || 0} onAdd={add} onRemove={remove} soldOut={stock[item.id]?.sold_out} />)}
         </Section>
-        <Section title={T.sections.milkTea}>
-          {MENU.milkTea.map(item => <ItemRow key={item.id} item={item} lang={lang}
-            qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />)}
+        <Section cle="milkTea" title={T.sections.milkTea} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
+          {MENU.milkTea.map(item => <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />)}
         </Section>
-        <Section title={T.sections.fruitTea}>
-          {MENU.fruitTea.map(item => <ItemRow key={item.id} item={item} lang={lang}
-            qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />)}
+        <Section cle="fruitTea" title={T.sections.fruitTea} e={eM} marge={HAUT_RECETTE + hautTete + 8}>
+          {MENU.fruitTea.map(item => <ItemRow key={item.id} item={item} lang={lang} e={eM} b={bM} qty={optionCount(item.id)} onAdd={() => setOptionsItem(item)} onRemove={removeLastOptionItem} soldOut={stock[item.id]?.sold_out} />)}
         </Section>
       </div>}
 
@@ -2563,65 +2634,72 @@ function OrderPage() {
 
       {/* Customizer modal */}
       {customizerCourant && (
-        <MenuCustomizer key={tete ? tete.n : "manuel"} item={customizerCourant} initial={tete?.initial} lang={lang} onConfirm={confirmBento} onClose={() => { setCustomizerItem(null); finTete(); }} echelle={grand ? 1.25 * k : 1} />
+        <MenuCustomizer key={tete ? tete.n : "manuel"} item={customizerCourant} initial={tete?.initial} lang={lang} onConfirm={confirmBento} onClose={() => { setCustomizerItem(null); finTete(); }} echelle={grand ? 1.25 * k : 1} texte={grand ? 1 : k} />
       )}
 
       {/* Item options modal */}
       {optionsCourant && (
-        <ItemOptionsModal key={tete ? tete.n : "manuel"} item={optionsCourant} initial={tete?.initial} lang={lang} onConfirm={confirmItemOptions} onClose={() => { setOptionsItem(null); finTete(); }} echelle={grand ? 1.25 * k : 1} />
+        <ItemOptionsModal key={tete ? tete.n : "manuel"} item={optionsCourant} initial={tete?.initial} lang={lang} onConfirm={confirmItemOptions} onClose={() => { setOptionsItem(null); finTete(); }} echelle={grand ? 1.25 * k : 1} texte={grand ? 1 : k} />
       )}
 
-      {/* Confirm modal */}
+      {/* Telephone : « Votre commande » — on y relit, on y change les quantites, on y choisit et on confirme */}
       {!grand && showConfirm && cartCount > 0 && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.4)" }}
+        <div data-nr="m-feuille-fond" style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.4)" }}
           onClick={(e) => { if (e.target === e.currentTarget) setShowConfirm(false); }}>
-          <div style={{
+          <div data-nr="m-feuille" style={{
             position: "absolute", bottom: 0, left: 0, right: 0,
             background: "#faf8f5", borderRadius: "20px 20px 0 0",
-            padding: "24px 16px 32px", maxHeight: "88dvh", boxSizing: "border-box",
+            padding: "14px 16px 24px", maxHeight: `calc(100dvh - ${HAUT_RECETTE + 12}px)`, boxSizing: "border-box",
             display: "flex", flexDirection: "column",
           }}>
-            <div style={{ width: 40, height: 4, background: "#ddd", borderRadius: 2, margin: "0 auto 16px", flexShrink: 0 }} />
-            <div data-nr="confirm-liste" style={{ background: "white", borderRadius: 14, padding: "4px 16px", marginBottom: 16, border: "1px solid #eee", flex: "1 1 auto", minHeight: 80, overflowY: "auto" }}>
-              {allCartItems.map((item, i) => (
-                <div key={item.uid || i} style={{ padding: "10px 0", borderBottom: i < allCartItems.length - 1 ? "1px solid #f0f0f0" : "none" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                    <div style={{ flex: 1 }}>
-                      <span style={{ fontSize: 15, fontWeight: 600 }}>{item.name}</span>
-                      <span style={{ color: "#999", marginLeft: 6 }}>×{item.qty}</span>
-                      {item.options && <div style={{ fontSize: 12, color: "#666", marginTop: 3 }}>{optStr(item.options, lang)}</div>}
-                    </div>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", color: "#8B0000", fontWeight: 600, flexShrink: 0 }}>{(item.price * item.qty).toFixed(2)}€</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexShrink: 0 }}>
+              <div data-nr="m-titre" style={{ flex: 1, minWidth: 0, fontSize: pxM(18), fontWeight: 800, color: "#1a1410", whiteSpace: "nowrap" }}>
+                {lang === "fr" ? "Votre commande" : "您的订单"} <span style={{ color: "#6b6b6b", fontWeight: 600 }}>· {cartCount}</span>
+              </div>
+              <button data-nr="m-fermer" aria-label={lang === "fr" ? "Ajouter des plats" : "继续点菜"} onClick={() => setShowConfirm(false)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 10, border: "1.5px solid #cfc7be", background: "white", color: "#3a322c", fontSize: pxM(15), fontWeight: 700, cursor: "pointer" }}>
+                {lang === "fr" ? "+ Ajouter" : "+ 加菜"}
+              </button>
+            </div>
+            <div data-nr="confirm-liste" style={{ background: "white", borderRadius: 14, padding: "4px 14px", marginBottom: 12, border: "1px solid #eee", flex: "1 1 auto", minHeight: 80, overflowY: "auto" }}>
+              {lignes.map((l, i) => (
+                <div key={l.cle} data-nr="m-ligne" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: i < lignes.length - 1 ? "1px solid #f0f0f0" : "none" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: pxM(16), fontWeight: 700, color: "#1a1410" }}>{l.name}</div>
+                    {l.options && <div style={{ fontSize: pxM(13.5), color: "#5b524b", marginTop: 2, lineHeight: 1.35 }}>{optStr(l.options, lang)}</div>}
+                    <div style={{ fontFamily: "'JetBrains Mono', monospace", color: "#8B0000", fontWeight: 700, fontSize: pxM(15), marginTop: 2 }}>{(l.price * l.qty).toFixed(2)}€</div>
                   </div>
+                  <button data-nr="m-moins" aria-label={lang === "fr" ? "Retirer un" : "减一份"} onClick={() => moinsLigne(l)} style={{ width: 44, height: 44, borderRadius: 10, border: "2px solid #1a1410", background: "white", color: "#1a1410", fontSize: 24, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer", flexShrink: 0 }}>−</button>
+                  <span data-nr="m-qte" style={{ minWidth: 26, textAlign: "center", fontSize: pxM(18), fontWeight: 800 }}>{l.qty}</span>
+                  <button data-nr="m-plus" aria-label={lang === "fr" ? "Ajouter un" : "加一份"} onClick={() => plusLigne(l)} style={{ width: 44, height: 44, borderRadius: 10, border: "2px solid #8B0000", background: "#8B0000", color: "white", fontSize: 24, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer", flexShrink: 0 }}>+</button>
                 </div>
               ))}
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0 8px", borderTop: "2px solid #8B0000" }}>
-                <span style={{ fontWeight: 700, fontSize: 16 }}>Total</span>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 22, fontWeight: 700, color: "#8B0000" }}>{total.toFixed(2)}€</span>
-              </div>
             </div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: orderTypeMissing ? "#dc2626" : "#666", marginBottom: 6 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "8px 2px 10px", borderTop: "2px solid #8B0000", flexShrink: 0 }}>
+              <span style={{ fontWeight: 700, fontSize: pxM(16) }}>Total</span>
+              <span data-nr="m-total" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: pxM(22), fontWeight: 700, color: "#8B0000" }}>{total.toFixed(2)}€</span>
+            </div>
+            <div style={{ fontSize: pxM(14), fontWeight: 700, color: orderTypeMissing ? "#dc2626" : "#5b524b", marginBottom: 6, flexShrink: 0 }}>
               {lang === "zh" ? "堂食还是打包？" : "Sur place ou à emporter ?"} <span style={{ color: "#8B0000" }}>*</span>
             </div>
-            <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+            <div style={{ display: "flex", gap: 8, marginBottom: 12, flexShrink: 0 }}>
               {[{ key: "dine_in", fr: "🍽 Sur place", zh: "🍽 堂食" }, { key: "takeaway", fr: "📦 À emporter", zh: "📦 打包" }].map(opt => (
-                <button key={opt.key} onClick={() => { setOrderType(opt.key); setOrderTypeMissing(false); setSubmitError(""); }} style={{
-                  flex: 1, padding: 20, borderRadius: 12,
+                <button key={opt.key} data-nr={"m-type-" + opt.key} aria-pressed={orderType === opt.key} onClick={() => { setOrderType(opt.key); setOrderTypeMissing(false); setSubmitError(""); }} style={{
+                  flex: 1, padding: "16px 6px", borderRadius: 12,
                   border: orderType === opt.key ? "3px solid #8B0000" : orderTypeMissing ? "2px solid #dc2626" : "1.5px solid #ddd",
                   background: orderType === opt.key ? "rgba(139,0,0,0.08)" : "white",
                   color: orderType === opt.key ? "#8B0000" : "#555",
-                  fontSize: 19, fontWeight: 800, cursor: "pointer",
+                  fontSize: pxM(18), fontWeight: 800, cursor: "pointer",
                 }}>{lang === "zh" ? opt.zh : opt.fr}</button>
               ))}
             </div>
             {submitError && (
-              <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 10, padding: "10px 14px", color: "#991b1b", fontSize: 14, marginBottom: 12 }}>{submitError}</div>
+              <div data-nr="m-erreur" style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 10, padding: "10px 14px", color: "#991b1b", fontSize: pxM(14), marginBottom: 12, flexShrink: 0 }}>{submitError}</div>
             )}
-            <button onClick={handleSubmit} disabled={submitting} style={{
-              width: "100%", padding: 18, borderRadius: 12, border: "none",
+            <button data-nr="m-confirmer" onClick={handleSubmit} disabled={submitting} style={{
+              width: "100%", padding: 16, borderRadius: 12, border: "none", flexShrink: 0,
               background: submitting ? "#ddd" : "linear-gradient(135deg, #8B0000 0%, #5c0000 100%)",
               color: submitting ? "#999" : "white",
-              fontSize: 18, fontWeight: 700, cursor: submitting ? "default" : "pointer",
+              fontSize: pxM(18), fontWeight: 700, cursor: submitting ? "default" : "pointer",
             }}>
               {submitting ? (lang === "fr" ? "Envoi..." : "提交中...") : (lang === "fr" ? "Confirmer la commande" : "确认下单")}
             </button>
@@ -2629,21 +2707,25 @@ function OrderPage() {
         </div>
       )}
 
-      {/* Floating cart bar */}
+      {/* Telephone : barre du bas, toujours la des qu'il y a un plat. Les deux moities ouvrent « Votre commande ». */}
       {!grand && cartCount > 0 && !showConfirm && (
-        <div style={{
+        <div data-nr="m-barre" style={{
           position: "fixed", bottom: 0, left: 0, right: 0,
-          background: "rgba(250,248,245,0.95)", backdropFilter: "blur(12px)",
-          borderTop: "1px solid #eee", padding: "12px 16px", zIndex: 100,
+          background: "rgba(250,248,245,0.97)", backdropFilter: "blur(12px)",
+          borderTop: "2px solid #8B0000", padding: "10px 12px", zIndex: 100,
         }}>
-          <div style={{ maxWidth: 520, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div>
-              <div style={{ fontSize: 12, color: "#999" }}>{cartCount} {lang === "fr" ? "article(s)" : "件"}</div>
-              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 22, fontWeight: 700, color: "#8B0000" }}>{total.toFixed(2)}€</div>
-            </div>
-            <button onClick={() => setShowConfirm(true)} style={{
-              background: "#8B0000", color: "white", border: "none",
-              padding: "14px 32px", borderRadius: 12, fontSize: 16, fontWeight: 700, cursor: "pointer",
+          <div style={{ maxWidth: 520, margin: "0 auto", display: "flex", alignItems: "stretch", gap: 10 }}>
+            <button data-nr="m-voir" onClick={() => setShowConfirm(true)} style={{
+              flex: 1, minWidth: 0, textAlign: "left", background: "white", border: "1.5px solid #cfc7be", borderRadius: 12, padding: "6px 12px", cursor: "pointer",
+            }}>
+              <div style={{ fontSize: pxM(13.5), color: "#3a322c", fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                {cartCount} {lang === "fr" ? (cartCount > 1 ? "articles" : "article") : "件"} · {lang === "fr" ? "voir / modifier ▲" : "查看 / 修改 ▲"}
+              </div>
+              <div data-nr="m-barre-total" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: pxM(21), fontWeight: 700, color: "#8B0000" }}>{total.toFixed(2)}€</div>
+            </button>
+            <button data-nr="m-commander" onClick={() => setShowConfirm(true)} style={{
+              background: "#8B0000", color: "white", border: "none", flexShrink: 0,
+              padding: "0 20px", minHeight: 56, borderRadius: 12, fontSize: pxM(17), fontWeight: 700, cursor: "pointer",
             }}>
               {lang === "fr" ? "Commander" : "下单"} →
             </button>

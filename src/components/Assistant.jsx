@@ -30,7 +30,8 @@ const TX = {
   },
 };
 
-export default function BarreAssistant({ lang, px, onLignes }) {
+// etroit = telephone : invite courte, pour qu'elle ne soit pas coupee dans un champ de ~200 px.
+export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
   const T = TX[lang] || TX.fr;
   const [texte, setTexte] = useState("");
   const [ecoute, setEcoute] = useState(false);
@@ -101,7 +102,7 @@ export default function BarreAssistant({ lang, px, onLignes }) {
         )}
         <input data-nr="assistant-texte" value={texte} onChange={e => setTexte(e.target.value)} maxLength={400}
           onKeyDown={e => { if (e.key === "Enter") envoyer(); }}
-          placeholder={ecoute ? T.ecoute : T.invite}
+          placeholder={ecoute ? T.ecoute : etroit ? (lang === "zh" ? "说或输入…" : "Dictez…") : T.invite}
           style={{ flex: 1, minWidth: 0, minHeight: h, borderRadius: 12, border: "2px solid #c9bfb6", padding: "0 14px", fontSize: px(19), fontFamily: "inherit", background: "#fff", color: "#1c1c1c" }} />
         <button data-nr="assistant-envoyer" onClick={() => envoyer()} disabled={attente || !texte.trim()}
           style={{ minHeight: h, padding: "0 18px", borderRadius: 12, border: "none", background: attente || !texte.trim() ? "#bbb" : "#8B0000", color: "#fff", fontSize: px(18), fontWeight: 700, fontFamily: "inherit", cursor: "pointer", flexShrink: 0 }}>
