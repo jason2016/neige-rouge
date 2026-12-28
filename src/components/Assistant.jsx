@@ -7,6 +7,8 @@ import { ASSISTANT_URL } from "./assistantConfig";
 
 const Reco = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 
+const JOURNAL = import.meta.env.VITE_RECETTE === "1";
+
 const TX = {
   fr: {
     invite: "Dictez ou tapez la commande…", ajouter: "Ajouter", ecoute: "J'écoute…", cherche: "Je cherche…",
@@ -41,6 +43,9 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
   const [ecoute, setEcoute] = useState(false);
   const [attente, setAttente] = useState(false);
   const [bilan, setBilan] = useState(null);      // { ton: "ok" | "alerte", lignes: [string] }
+  // Page de test seulement : ce que le moteur de reconnaissance du telephone a reellement emis, ecoute par ecoute.
+  const [journal, setJournal] = useState([]);
+  const numero = useRef(0);
   const reco = useRef(null);
   const finir = useRef(null);      // cloture de l'ecoute en cours (appelable par le garde-fou)
   const garde = useRef(null);
@@ -77,6 +82,7 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
   };
 
   // Ecoute continue : jusqu'a 3 s de silence, un appui sur ■, ou 30 s.
+  // (JOURNAL : voir plus bas, page de test seulement.)
   // Le micro n'envoie rien tout seul : sur telephone la reconnaissance s'arretait au premier silence
   // (constate le 2026-12-28 : 7 caracteres envoyes, aucun plat). Le texte reste dans le champ, un nouvel
   // appui sur le micro continue la phrase, et c'est « Ajouter » qui envoie.
@@ -87,8 +93,14 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
       setTimeout(() => finir.current?.(), 1200);      // si le navigateur n'emet pas « end »
       return;
     }
+    // Seulement si l'ecoute precedente n'a jamais emis « end » : interrompre une ecoute deja terminee
+    // peut, sur certains telephones, couper celle qu'on ouvre juste apres.
+    const reste = !!reco.current;
     try { reco.current?.abort(); } catch { /* rien en cours */ }
     clearTimeout(garde.current);
+    const no = ++numero.current;
+    const note = (m) => { if (JOURNAL) setJournal(j => [...j.filter(x => x.no > no - 3 && x.no !== no), { no, t: ((j.find(x => x.no === no)?.t || "") + " " + m).trim() }]); };
+    if (reste) note("abort-precedente");
     const base = texte.trim();
     let r;
     try {
@@ -96,11 +108,12 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
       r.lang = lang === "zh" ? "zh-CN" : "fr-FR";
       r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
     } catch (e) { return setBilan({ ton: "alerte", lignes: [`${T.micro} (${e?.name || "erreur"})`] }); }
-    let dernier = "", clos = false, erreur = "", silence = null;
+    let dernier = "", clos = false, erreur = "", silence = null, nbResultats = 0;
     const arreter = () => { try { r.stop(); } catch { /* deja arrete */ } setTimeout(() => clore(), 1200); };
     const clore = () => {
       if (clos) return;
       clos = true; clearTimeout(garde.current); clearTimeout(silence); setEcoute(false);
+      note(`clos(${nbResultats} res, ${dernier.length} car)`);
       if (finir.current === clore) finir.current = null;
       if (erreur) setBilan({ ton: "alerte", lignes: [erreur === "no-speech" ? T.silence : `${T.micro} (${erreur})`] });
       else if (dernier) setBilan({ ton: "info", lignes: [T.relire] });
@@ -108,6 +121,7 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
     };
     r.onresult = (e) => {
       if (clos) return;
+      nbResultats++;
       // Certains navigateurs redonnent a chaque resultat toute la phrase depuis le debut : on ne la garde qu'une fois.
       const morceaux = [];
       for (const x of Array.from(e.results)) {
@@ -121,11 +135,14 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
       silence = setTimeout(arreter, 3000);      // 3 s sans nouveau mot : on s'arrete
       setTexte((base ? base + " " : "") + dernier);
     };
-    r.onerror = (e) => { if (e.error !== "aborted") erreur = e.error || "erreur"; };
-    r.onend = clore;
+    r.onerror = (e) => { note(`error:${e.error}`); if (e.error !== "aborted") erreur = e.error || "erreur"; };
+    r.onend = () => { note("end"); if (reco.current === r) reco.current = null; clore(); };
+    r.onstart = () => note("start");
+    r.onaudiostart = () => note("audio");
+    r.onspeechstart = () => note("parole");
     reco.current = r; finir.current = clore; setBilan(null); setEcoute(true);
     garde.current = setTimeout(arreter, 30000);
-    try { r.start(); } catch (e) { erreur = e?.name || "erreur"; clore(); }
+    try { r.start(); note("start()"); } catch (e) { erreur = e?.name || "erreur"; note(`exception:${erreur}`); clore(); }
   };
 
   const h = Math.max(52, px(52));
@@ -148,6 +165,11 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
           {attente ? T.cherche : T.ajouter}
         </button>
       </div>
+      {JOURNAL && journal.length > 0 && (
+        <div data-nr="assistant-journal" style={{ marginTop: 6, fontSize: 11, lineHeight: 1.35, color: "#6b625b", fontFamily: "ui-monospace, monospace", wordBreak: "break-word" }}>
+          {journal.map(x => <div key={x.no}>#{x.no} {x.t}</div>)}
+        </div>
+      )}
       {bilan && (
         <div data-nr="assistant-bilan" data-ton={bilan.ton} role="status"
           style={{ marginTop: 8, padding: "10px 14px", borderRadius: 10, fontSize: px(17), lineHeight: 1.4, fontWeight: 600, background: bilan.ton === "ok" ? "#e8f5e9" : bilan.ton === "info" ? "#e8f0fe" : "#fff3cd", color: bilan.ton === "ok" ? "#1b5e20" : bilan.ton === "info" ? "#123a7a" : "#6b4e00", border: `1px solid ${bilan.ton === "ok" ? "#a5d6a7" : bilan.ton === "info" ? "#a9c1ee" : "#e0c36a"}` }}>
