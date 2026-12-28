@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ASSISTANT_URL, ASSISTANT_VOIX } from "./assistantConfig";
+import { suggerer } from "./suggestions";
 
 // Assistant de commande (comptoir grand ecran). Absent tant que VITE_ASSISTANT_URL n'est pas defini :
 // sans cette variable le composant n'est jamais rendu et aucune requete ne part.
@@ -8,6 +9,8 @@ import { ASSISTANT_URL, ASSISTANT_VOIX } from "./assistantConfig";
 const Reco = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 
 const JOURNAL = import.meta.env.VITE_RECETTE === "1";
+// Ecran tactile sans clavier physique : inutile d'y afficher la touche « Tab ».
+const etroitTactile = typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
 // Enregistrement du son par le navigateur, transcrit par notre serveur (/dicte). Disponible sur iPhone, Android, ordinateur.
 const ENREG = typeof window !== "undefined" && !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 
@@ -43,12 +46,14 @@ const TX = {
 };
 
 // etroit = telephone : invite courte, pour qu'elle ne soit pas coupee dans un champ de ~200 px.
-export default function BarreAssistant({ lang, px, onLignes, etroit = false, focus = false }) {
+export default function BarreAssistant({ lang, px, onLignes, etroit = false, focus = false, plats = null, epuise = null }) {
   const T = TX[lang] || TX.fr;
   const [texte, setTexte] = useState("");
   const [ecoute, setEcoute] = useState(false);
   const [attente, setAttente] = useState(false);
   const [bilan, setBilan] = useState(null);      // { ton: "ok" | "alerte", lignes: [string] }
+  const [choix, setChoix] = useState(0);         // suggestion en surbrillance
+  const champ = useRef(null);
   // Page de test seulement : ce que le moteur de reconnaissance du telephone a reellement emis, ecoute par ecoute.
   const [journal, setJournal] = useState([]);
   const numero = useRef(0);
@@ -227,6 +232,24 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
   };
 
   const h = Math.max(52, px(52));
+  // Suggestions pendant la saisie : toute la carte, filtree par le dernier morceau tape. Tab (ou un appui) complete le nom.
+  const sug = plats && !attente && !ecoute && !transcrit ? suggerer(texte, plats) : null;
+  const propositions = sug ? sug.liste : [];
+  const rang = Math.min(choix, Math.max(0, propositions.length - 1));
+  const completer = (p) => {
+    setTexte(`${sug.avant}${sug.avant && !/\s$/.test(sug.avant) ? " " : ""}${p.name}${sug.qte > 1 ? ` x${sug.qte}` : ""}, `);
+    setChoix(0); setBilan(null);
+    champ.current?.focus();
+  };
+  const touche = (e) => {
+    if (propositions.length && (e.key === "Tab" || e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      e.preventDefault();
+      if (e.key === "Tab") completer(propositions[rang]);
+      else setChoix((rang + (e.key === "ArrowDown" ? 1 : propositions.length - 1)) % propositions.length);
+      return;
+    }
+    if (e.key === "Enter") envoyer();
+  };
   return (
     <div data-nr="assistant" style={{ padding: "12px 16px 0", flexShrink: 0 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
@@ -237,8 +260,8 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
             {ecoute ? "■" : attente ? "…" : "🎤"}
           </button>
         )}
-        <input data-nr="assistant-texte" autoFocus={focus} value={texte} onChange={e => setTexte(e.target.value)} maxLength={400}
-          onKeyDown={e => { if (e.key === "Enter") envoyer(); }}
+        <input data-nr="assistant-texte" ref={champ} autoFocus={focus} value={texte} onChange={e => { setTexte(e.target.value); setChoix(0); }} maxLength={400}
+          onKeyDown={touche} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
           placeholder={ecoute ? (ENREG ? T.parlez : T.ecoute) : transcrit ? T.transcrit : etroit ? (ASSISTANT_VOIX ? (lang === "zh" ? "说或输入…" : "Dictez…") : T.saisie) : (ASSISTANT_VOIX ? T.invite : T.saisie)}
           style={{ flex: 1, minWidth: 0, minHeight: h, borderRadius: etroit ? h / 2 : 12, border: etroit ? "none" : "2px solid #c9bfb6", boxShadow: etroit ? "inset 0 0 0 1.5px #ecdcd0, 0 3px 10px rgba(120,40,20,0.10)" : "none", padding: etroit ? "0 18px" : "0 14px", fontSize: px(19), fontFamily: "inherit", background: "#fff", color: "#1c1c1c" }} />
         <button data-nr="assistant-envoyer" onClick={() => envoyer()} disabled={attente || !texte.trim()}
@@ -246,6 +269,24 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
           {transcrit ? T.transcrit : attente ? T.cherche : T.ajouter}
         </button>
       </div>
+      {propositions.length > 0 && (
+        <div data-nr="assistant-suggestions" role="listbox" style={{ marginTop: 8, borderRadius: 12, overflow: "hidden", background: "#fff", boxShadow: "inset 0 0 0 1.5px #ecdcd0" }}>
+          {propositions.map((p, i) => {
+            const vide = !!epuise?.(p.id);
+            return (
+              <button key={p.id} data-nr="assistant-suggestion" data-id={p.id} role="option" aria-selected={i === rang} disabled={vide}
+                onMouseDown={e => e.preventDefault()} onClick={() => completer(p)}
+                style={{ display: "flex", width: "100%", alignItems: "center", gap: 10, padding: "9px 14px", border: "none", borderTop: i ? "1px solid #f3e9e1" : "none", textAlign: "left", cursor: vide ? "default" : "pointer", fontFamily: "inherit", fontSize: px(17), lineHeight: 1.25, color: vide ? "#b5aca5" : "#2a1d17", background: i === rang ? "#fdeeea" : "#fff" }}>
+                <span style={{ flex: 1, minWidth: 0, fontWeight: i === rang ? 700 : 500 }}>
+                  {sug.qte > 1 ? `${sug.qte} × ` : ""}{p.name}{lang === "zh" && p.zh && !p.menu ? <span style={{ color: "#8a7d74", fontWeight: 400 }}> · {p.zh}</span> : null}
+                </span>
+                {vide ? <span style={{ fontSize: px(14) }}>{T.epuise}</span> : <span style={{ color: "#c8102e", fontWeight: 700, whiteSpace: "nowrap" }}>{p.price.toFixed(2)}€</span>}
+                {i === rang && !vide && !etroitTactile && <span style={{ fontSize: 11, color: "#8a7d74", border: "1px solid #d9cfc7", borderRadius: 5, padding: "1px 5px" }}>Tab</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {JOURNAL && journal.length > 0 && (
         <div data-nr="assistant-journal" style={{ marginTop: 6, fontSize: 11, lineHeight: 1.35, color: "#6b625b", fontFamily: "ui-monospace, monospace", wordBreak: "break-word" }}>
           {journal.map(x => <div key={x.no}>#{x.no} {x.t}</div>)}
@@ -264,13 +305,13 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
 // Assistant flottant : un petit carre dans un coin, qui ne prend aucune place dans la page.
 // Un appui ouvre un panneau de saisie au-dessus de lui ; un second appui (ou ×) le referme.
 // `style` place le carre (fixe sur telephone, absolu dans la colonne de la carte au comptoir).
-export function AssistantFlottant({ lang, px, onLignes, style, largeur = 400 }) {
+export function AssistantFlottant({ lang, px, onLignes, style, largeur = 400, plats = null, epuise = null }) {
   const [ouvert, setOuvert] = useState(false);
   return (
     <div data-nr="assistant-flottant" style={{ zIndex: 110, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8, pointerEvents: "none", ...style }}>
       {ouvert && (
         <div data-nr="assistant-panneau" style={{ pointerEvents: "auto", width: `min(calc(100vw - 24px), ${largeur}px)`, background: "#fffaf5", borderRadius: 18, boxShadow: "0 12px 32px rgba(60,20,10,0.30)", paddingBottom: 12 }}>
-          <BarreAssistant etroit focus lang={lang} px={px} onLignes={onLignes} />
+          <BarreAssistant etroit focus lang={lang} px={px} onLignes={onLignes} plats={plats} epuise={epuise} />
         </div>
       )}
       <button data-nr="assistant-bouton" onClick={() => setOuvert(o => !o)} className="nr-press"

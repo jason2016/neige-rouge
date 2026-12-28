@@ -258,6 +258,9 @@ const MENU_OPTIONS = {
 
 // Sur place / à emporter, three states. Anything that is not exactly "dine_in" or
 // "takeaway" shows "?" — the kitchen must never get a guess presented as a fact.
+// Toute la carte a plat, pour les suggestions de l'assistant (nom, chinois, prix).
+const PLATS_ASSISTANT = Object.entries(MENU).flatMap(([rayon, liste]) => liste.map(p => ({ id: p.id, name: p.name, zh: p.descZh, price: p.price, menu: rayon === "menus" })));
+
 const orderTypeInfo = (t) =>
   t === "dine_in"  ? { known: true,  icon: "🍽", fr: "Sur place",  zh: "堂食", up: "SUR PLACE",  color: "#2563eb" } :
   t === "takeaway" ? { known: true,  icon: "📦", fr: "À emporter", zh: "打包", up: "À EMPORTER", color: "#ea580c" } :
@@ -1747,8 +1750,8 @@ const feuilleModale = (echelle) => (echelle > 1
 // Habillage du telephone
 const DEGRADE = "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)";
 const ROUGE = "#c8102e";
-const OMBRE_CARTE = "0 1px 2px rgba(60,25,10,0.06), 0 8px 22px rgba(120,40,20,0.11)";
-const OMBRE_ROUGE = "0 6px 16px rgba(200,16,46,0.34)";
+const OMBRE_CARTE = "0 2px 0 rgba(90,35,15,0.10), 0 0 0 1px rgba(90,35,15,0.08)";
+const OMBRE_ROUGE = "0 2px 0 rgba(140,8,28,0.55)";
 const ICONES = { menus: "🍱", plats: "🍛", banhMi: "🥖", boBun: "🥗", carte: "🥟", desserts: "🍮", boissons: "🥤", milkTea: "🧋", fruitTea: "🍹" };
 const listeChoix = (echelle, compact) => (echelle > 1
   ? { display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 10 }
@@ -2416,7 +2419,7 @@ function OrderPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", boxSizing: "border-box", paddingTop: grand ? 0 : HAUT_RECETTE, background: grand ? "#faf8f5" : "linear-gradient(180deg, #fff7f1 0%, #fdeae1 100%)", fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div style={{ minHeight: "100vh", boxSizing: "border-box", paddingTop: grand ? 0 : HAUT_RECETTE, background: grand ? "#faf8f5" : "#fdf3ec", fontFamily: "'Inter', -apple-system, sans-serif" }}>
       <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet" />
       {grand && (
         <div data-nr="comptoir-grand" style={{ height: "100dvh", boxSizing: "border-box", paddingTop: HAUT_RECETTE, display: "flex", flexDirection: "column", overflow: "hidden", fontFamily: POLICE_GRAND, color: "#1a1410", background: "#f6f3ef" }}>
@@ -2443,7 +2446,7 @@ function OrderPage() {
           <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(360px, 38%)" }}>
             {/* Carte : un rayon a la fois, en grandes tuiles */}
             <div style={{ minHeight: 0, display: "flex", flexDirection: "column", borderRight: "2px solid #d9d0c8", position: "relative" }}>
-              {ASSISTANT_ACTIF && <AssistantFlottant lang={lang} px={px} onLignes={appliquerAssistant} largeur={480} style={{ position: "absolute", right: 16, bottom: 16 }} />}
+              {ASSISTANT_ACTIF && <AssistantFlottant lang={lang} px={px} onLignes={appliquerAssistant} plats={PLATS_ASSISTANT} epuise={(id) => !!stock[id]?.sold_out} largeur={480} style={{ position: "absolute", right: 16, bottom: 16 }} />}
               <div data-nr="rayons" style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "12px 16px", flexShrink: 0 }}>
                 {RAYONS.map(([cle]) => (
                   <button key={cle} onClick={() => setOnglet(cle)} aria-pressed={onglet === cle} style={{
@@ -2542,8 +2545,8 @@ function OrderPage() {
       )}
       {/* Telephone : en-tete fixe (retour, taille du texte, langue) + onglets des rayons */}
       {/* « fixed » et non « sticky » : #root a overflow-x:hidden (index.css), ce qui desactive sticky. */}
-      {!grand && <div ref={refTete} data-nr="m-tete" style={{ position: "fixed", top: HAUT_RECETTE, left: 0, right: 0, zIndex: 90, background: "rgba(255,247,241,0.94)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", boxShadow: "0 6px 18px rgba(120,40,20,0.12)" }}>
-        <div style={{ background: DEGRADE, padding: "8px 10px", display: "flex", alignItems: "center", gap: 6, borderRadius: "0 0 20px 20px", boxShadow: "0 6px 16px rgba(200,16,46,0.28)" }}>
+      {!grand && <div ref={refTete} data-nr="m-tete" style={{ position: "fixed", top: HAUT_RECETTE, left: 0, right: 0, zIndex: 90, background: "#fff7f1", borderBottom: "1px solid #ecdcd0" }}>
+        <div style={{ background: DEGRADE, padding: "8px 10px", display: "flex", alignItems: "center", gap: 6, borderRadius: "0 0 20px 20px", borderBottom: "2px solid #8f0a1e" }}>
           <a href="#" data-nr="m-retour" aria-label={lang === "fr" ? "Retour" : "返回"} style={{ color: "white", textDecoration: "none", fontSize: 22, lineHeight: 1, minWidth: 36, minHeight: 40, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>←</a>
           <h1 style={{
             fontSize: 18, fontWeight: 800, letterSpacing: -0.3, color: "white", margin: 0, flex: 1, minWidth: 0, whiteSpace: "nowrap",
@@ -2551,7 +2554,7 @@ function OrderPage() {
           <div data-nr="m-taille" role="group" aria-label={lang === "fr" ? "Taille du texte" : "字号"} style={{ display: "flex", background: "rgba(255,255,255,0.20)", borderRadius: 14, padding: 3, flexShrink: 0 }}>
             {[1, 2, 3].map(n => <button key={n} onClick={() => setTaille(n)} aria-pressed={taille === n} style={{
               border: "none", background: taille === n ? "white" : "transparent", color: taille === n ? ROUGE : "white",
-              boxShadow: taille === n ? "0 2px 6px rgba(0,0,0,0.18)" : "none", borderRadius: 11,
+              borderRadius: 11,
               padding: "0 6px", minHeight: 36, minWidth: 34, fontSize: 12 + n * 2, fontWeight: 800, cursor: "pointer",
             }}>{["A", "A+", "A++"][n - 1]}</button>)}
           </div>
@@ -2573,10 +2576,9 @@ function OrderPage() {
         <div ref={refOnglets} data-nr="m-onglets" role="tablist" style={{ display: "flex", gap: 8, overflowX: "auto", padding: "10px 12px 14px", scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}>
           {RAYONS.map(([cle]) => (
             <button key={cle} role="tab" data-onglet={cle} aria-selected={onglet === cle} onClick={() => choisirRayon(cle)} className="nr-press" style={{
-              flexShrink: 0, whiteSpace: "nowrap", minHeight: 46, padding: "0 16px 0 12px", borderRadius: 23, border: "none",
+              flexShrink: 0, whiteSpace: "nowrap", minHeight: 46, padding: "0 16px 0 12px", borderRadius: 23, border: onglet === cle ? "1px solid #a80d24" : "1px solid #eadfd6", borderBottom: onglet === cle ? "3px solid #8f0a1e" : "3px solid #e0d2c6",
               display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit",
               background: onglet === cle ? DEGRADE : "white", color: onglet === cle ? "white" : "#3a322c",
-              boxShadow: onglet === cle ? OMBRE_ROUGE : "0 2px 7px rgba(90,40,20,0.12)",
               fontSize: pxM(16), fontWeight: 800, cursor: "pointer",
             }}><span aria-hidden="true" style={{ fontSize: pxM(19) }}>{ICONES[cle]}</span>{T.sections[cle]}</button>
           ))}
@@ -2586,7 +2588,7 @@ function OrderPage() {
       {!grand && <div data-nr="m-cale" style={{ height: hautTete }} />}
 
       {/* Telephone : assistant de saisie, en carre flottant au-dessus de la barre du panier — absent tant que le build n'a pas d'adresse */}
-      {!grand && ASSISTANT_ACTIF && <AssistantFlottant lang={lang} px={(n) => Math.round(n * 0.84 * k)} onLignes={appliquerAssistant}
+      {!grand && ASSISTANT_ACTIF && <AssistantFlottant lang={lang} px={(n) => Math.round(n * 0.84 * k)} onLignes={appliquerAssistant} plats={PLATS_ASSISTANT} epuise={(id) => !!stock[id]?.sold_out}
         style={{ position: "fixed", right: 12, bottom: "calc(92px + env(safe-area-inset-bottom))" }} />}
 
       {/* Telephone : les plats du rayon choisi, en tuiles. Un appui ajoute (ou ouvre les choix) ;
@@ -2609,7 +2611,7 @@ function OrderPage() {
           return (
             <div key={item.id} data-nr="plat" data-id={item.id} className="nr-tuile" style={{
               background: "white", borderRadius: 22, display: "flex", flexDirection: "column", overflow: "hidden", opacity: epuise ? 0.5 : 1,
-              boxShadow: nb ? `0 0 0 2.5px ${ROUGE}, 0 10px 26px rgba(200,16,46,0.24)` : OMBRE_CARTE,
+              boxShadow: nb ? `0 0 0 2.5px ${ROUGE}, 0 3px 0 2.5px rgba(140,8,28,0.35)` : OMBRE_CARTE,
             }}>
               <button data-nr="plat-plus" className="nr-press" disabled={epuise} onClick={() => toucherTuile(item)} style={{
                 flex: 1, textAlign: "left", background: "transparent", border: "none", fontFamily: "inherit", color: "#1a1410",
@@ -2619,7 +2621,7 @@ function OrderPage() {
                   <span aria-hidden="true" style={{
                     width: cote, height: cote, borderRadius: enLigne ? 15 : "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                     background: enLigne ? DEGRADE : "linear-gradient(145deg, #fff1e6 0%, #ffd9c7 100%)", color: "white",
-                    boxShadow: enLigne ? OMBRE_ROUGE : "inset 0 -3px 6px rgba(200,80,40,0.14), 0 3px 8px rgba(200,80,40,0.16)",
+                    boxShadow: enLigne ? OMBRE_ROUGE : "inset 0 -2px 0 rgba(200,80,40,0.14)",
                     fontSize: Math.round(cote * (enLigne ? 0.5 : 0.52)), fontWeight: 900, lineHeight: 1,
                   }}>{enLigne ? item.id : (item.emoji || ICONES[onglet])}</span>
                   {!enLigne && avecChoix && !epuise && <span style={{ fontSize: pxM(12.5), fontWeight: 800, color: "#b4400f", background: "#fff0e6", borderRadius: 999, padding: "4px 9px", whiteSpace: "nowrap" }}>{lang === "zh" ? "可选" : "au choix"}</span>}
@@ -2687,7 +2689,7 @@ function OrderPage() {
           onClick={(e) => { if (e.target === e.currentTarget) setShowConfirm(false); }}>
           <div data-nr="m-feuille" style={{
             position: "absolute", bottom: 0, left: 0, right: 0,
-            background: "#fff7f1", borderRadius: "28px 28px 0 0", boxShadow: "0 -12px 40px rgba(40,10,5,0.30)",
+            background: "#fff7f1", borderRadius: "28px 28px 0 0", boxShadow: "0 -4px 12px rgba(40,10,5,0.30)",
             padding: "16px 16px 24px", maxHeight: `calc(100dvh - ${HAUT_RECETTE + 12}px)`, boxSizing: "border-box",
             display: "flex", flexDirection: "column",
           }}>
@@ -2752,7 +2754,7 @@ function OrderPage() {
           <div className="nr-monte" style={{
             maxWidth: 520, margin: "0 auto", display: "flex", alignItems: "stretch", gap: 8, pointerEvents: "auto",
             background: "linear-gradient(135deg, #241613 0%, #40150f 100%)", borderRadius: 26, padding: 8,
-            boxShadow: "0 16px 36px rgba(50,12,6,0.42), inset 0 1px 0 rgba(255,255,255,0.10)",
+            boxShadow: "0 4px 12px rgba(50,12,6,0.42), inset 0 1px 0 rgba(255,255,255,0.10)",
           }}>
             <button data-nr="m-voir" onClick={() => setShowConfirm(true)} style={{
               flex: 1, minWidth: 0, textAlign: "left", background: "transparent", border: "none", color: "white", fontFamily: "inherit",

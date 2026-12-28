@@ -49,13 +49,13 @@ body {
 }
 
 /* Telephone : retour au toucher et petites animations (coupees si l'utilisateur prefere moins de mouvement) */
-.nr-press { transition: transform 0.12s ease, box-shadow 0.12s ease; -webkit-tap-highlight-color: transparent; }
+.nr-press { transition: transform 0.08s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .nr-press:active:not(:disabled) { transform: scale(0.96); }
 @keyframes nr-monte { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes nr-saut { 0% { transform: scale(0.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @keyframes nr-pouls { 0%, 100% { box-shadow: 0 0 0 0 rgba(236,59,36,0.45); } 50% { box-shadow: 0 0 0 10px rgba(236,59,36,0); } }
-.nr-tuile { animation: nr-monte 0.22s ease both; }
-.nr-monte { animation: nr-monte 0.25s ease both; }
+.nr-tuile { }
+.nr-monte { }
 .nr-saut { display: inline-block; animation: nr-saut 0.25s ease both; }
 .nr-pouls { animation: nr-pouls 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .nr-tuile, .nr-monte, .nr-saut, .nr-pouls { animation: none; } .nr-press { transition: none; } }
