@@ -8,6 +8,8 @@ import { ASSISTANT_URL } from "./assistantConfig";
 const Reco = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 
 const JOURNAL = import.meta.env.VITE_RECETTE === "1";
+// Enregistrement du son par le navigateur, transcrit par notre serveur (/dicte). Disponible sur iPhone, Android, ordinateur.
+const ENREG = typeof window !== "undefined" && !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 
 const TX = {
   fr: {
@@ -18,6 +20,7 @@ const TX = {
     vite: "Trop de demandes. Attendez une minute.",
     micro: "Micro refusé ou indisponible. Tapez la commande.",
     silence: "Je n'ai rien entendu. Touchez 🎤 et parlez, ou tapez la commande.",
+    parlez: "Parlez… puis ■", transcrit: "J'écris…", dictee: "Dictée indisponible pour l'instant. Tapez la commande.",
     relire: "Vérifiez le texte, puis touchez « Ajouter ». 🎤 pour continuer la phrase.",
     rien: "Aucun plat reconnu.", ajoutes: (n) => `${n} ajouté${n > 1 ? "s" : ""} au panier`,
     completer: (n) => `${n} à compléter`, epuise: "Épuisé", incompris: "Non reconnu", verifier: "Vérifiez le panier avant de commander.",
@@ -30,6 +33,7 @@ const TX = {
     vite: "请求太多，请等一分钟。",
     micro: "麦克风不可用，请输入文字。",
     silence: "没有听到声音。请按 🎤 再说一次，或直接输入。",
+    parlez: "请说…说完按 ■", transcrit: "正在转写…", dictee: "语音暂时不可用，请直接输入。",
     relire: "请核对文字，然后按「添加」。按 🎤 可以接着说。",
     rien: "没有识别到菜品。", ajoutes: (n) => `已加入 ${n} 份`,
     completer: (n) => `${n} 项需要选择`, epuise: "售罄", incompris: "未识别", verifier: "下单前请核对购物车。",
@@ -46,14 +50,16 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
   // Page de test seulement : ce que le moteur de reconnaissance du telephone a reellement emis, ecoute par ecoute.
   const [journal, setJournal] = useState([]);
   const numero = useRef(0);
+  const enr = useRef(null);        // enregistrement en cours : { arreter }
+  const [transcrit, setTranscrit] = useState(false);
   const reco = useRef(null);
   const finir = useRef(null);      // cloture de l'ecoute en cours (appelable par le garde-fou)
   const garde = useRef(null);
-  useEffect(() => () => { clearTimeout(garde.current); try { reco.current?.abort(); } catch { /* deja arrete */ } }, []);
+  useEffect(() => () => { enr.current?.abandonner?.(); clearTimeout(garde.current); try { reco.current?.abort(); } catch { /* deja arrete */ } }, []);
 
-  const envoyer = async (phrase) => {
+  const envoyer = async (phrase, force = false) => {
     const p = (phrase ?? texte).trim().slice(0, 400);
-    if (!p || attente) return;
+    if (!p || (attente && !force)) return;
     setAttente(true); setBilan(null);
     let d = null, http = 0;
     try {
@@ -87,7 +93,80 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
   // (constate le 2026-12-28 : 7 caracteres envoyes, aucun plat). Le texte reste dans le champ, un nouvel
   // appui sur le micro continue la phrase, et c'est « Ajouter » qui envoie.
   // Toute fin d'ecoute laisse un message : jamais d'appui « sans reaction ».
-  const micro = () => {
+  // Micro, voie normale : on enregistre, on arrete au silence (ou a l'appui sur ■, ou a 20 s), le serveur transcrit,
+  // puis la phrase part comme si elle avait ete tapee. Le son n'est garde nulle part.
+  const microServeur = async () => {
+    if (ecoute) { enr.current?.arreter(); return; }
+    if (enr.current) return;                      // autorisation du micro en cours de demande
+    const no = ++numero.current;
+    const note = (m) => { if (JOURNAL) setJournal(j => [...j.filter(x => x.no > no - 3 && x.no !== no), { no, t: ((j.find(x => x.no === no)?.t || "") + " " + m).trim() }]); };
+    setBilan(null);
+    enr.current = { arreter: () => {} };
+    let flux;
+    try { flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { enr.current = null; note(`micro:${e?.name}`); return setBilan({ ton: "alerte", lignes: [`${T.micro} (${e?.name || "erreur"})`] }); }
+    let rec;
+    try { rec = new MediaRecorder(flux); }
+    catch (e) { enr.current = null; flux.getTracks().forEach(t => t.stop()); note(`enreg:${e?.name}`); return setBilan({ ton: "alerte", lignes: [`${T.micro} (${e?.name || "erreur"})`] }); }
+    const morceaux = [];
+    const debut = Date.now();
+    let fini = false, abandon = false, parole = false, mesure = false, dernierSon = debut, ctx = null, boucle = null;
+    const arreter = () => { if (fini) return; fini = true; clearInterval(boucle); try { rec.stop(); } catch { /* deja arrete */ } };
+    rec.ondataavailable = (e) => { if (e.data?.size) morceaux.push(e.data); };
+    rec.onstop = async () => {
+      flux.getTracks().forEach(t => t.stop());
+      try { ctx?.close(); } catch { /* deja ferme */ }
+      enr.current = null; setEcoute(false);
+      if (abandon) return;
+      const son = new Blob(morceaux, { type: (rec.mimeType || morceaux[0]?.type || "audio/mp4").split(";")[0] });
+      note(`stop ${((Date.now() - debut) / 1000).toFixed(1)}s ${son.size}o ${son.type}${mesure ? (parole ? " parole" : " silence") : " sans-mesure"}`);
+      if (!son.size || (mesure && !parole)) return setBilan({ ton: "alerte", lignes: [T.silence] });
+      setAttente(true); setTranscrit(true);
+      let d = null, http = 0; const t0 = Date.now();
+      try {
+        const ctl = new AbortController();
+        const minuteur = setTimeout(() => ctl.abort(), 30000);
+        const rep = await fetch(`${ASSISTANT_URL}/dicte${lang === "zh" ? "?lang=zh" : ""}`, { method: "POST", headers: { "Content-Type": son.type }, body: son, signal: ctl.signal });
+        clearTimeout(minuteur);
+        http = rep.status; d = await rep.json();
+      } catch { d = null; }
+      setTranscrit(false);
+      note(`dicte http=${http} ${d?.etat || "-"} ${((Date.now() - t0) / 1000).toFixed(1)}s ${d?.texte ? d.texte.length + "car" : ""}`);
+      if (http === 429) { setAttente(false); return setBilan({ ton: "alerte", lignes: [T.vite] }); }
+      if (!d || d.etat !== "ok") { setAttente(false); return setBilan({ ton: "alerte", lignes: [d?.etat === "occupe" ? T.occupe : T.dictee] }); }
+      if (!d.texte) { setAttente(false); return setBilan({ ton: "alerte", lignes: [T.silence] }); }
+      setTexte(d.texte);
+      await envoyer(d.texte, true);
+    };
+    // Arret au silence : 1,8 s sans voix apres avoir parle ; 6 s si personne ne parle ; 20 s au plus.
+    // Si le niveau sonore n'est pas mesurable (contexte audio suspendu), on ne conclut jamais « silence » : ■ ou 12 s.
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC(); ctx.resume?.().catch(() => {});
+      const an = ctx.createAnalyser(); an.fftSize = 1024;
+      ctx.createMediaStreamSource(flux).connect(an);
+      const tampon = new Uint8Array(an.fftSize);
+      boucle = setInterval(() => {
+        const t = Date.now();
+        if (ctx.state === "running") {
+          an.getByteTimeDomainData(tampon);
+          let somme = 0; for (const v of tampon) { const x = (v - 128) / 128; somme += x * x; }
+          mesure = true;
+          if (Math.sqrt(somme / tampon.length) > 0.03) { parole = true; dernierSon = t; }
+          if ((parole && t - dernierSon > 1800) || (!parole && t - debut > 6000)) return arreter();
+        } else if (t - debut > 12000) return arreter();
+        if (t - debut > 20000) arreter();
+      }, 100);
+    } catch { ctx = null; boucle = setInterval(() => { if (Date.now() - debut > 12000) arreter(); }, 250); }
+    enr.current = { arreter, abandonner: () => { abandon = true; arreter(); } };
+    setTexte(""); setEcoute(true);
+    try { rec.start(); note(`enreg ${rec.mimeType || "?"}`); } catch (e) { abandon = true; arreter(); flux.getTracks().forEach(t => t.stop()); enr.current = null; setEcoute(false); note(`start:${e?.name}`); setBilan({ ton: "alerte", lignes: [`${T.micro} (${e?.name || "erreur"})`] }); }
+  };
+
+  const micro = () => (ENREG ? microServeur() : microNavigateur());
+
+  // Repli, pour un navigateur qui ne sait pas enregistrer : la reconnaissance vocale du navigateur.
+  const microNavigateur = () => {
     if (ecoute) {
       try { reco.current?.stop(); } catch { /* deja arrete */ }
       setTimeout(() => finir.current?.(), 1200);      // si le navigateur n'emet pas « end »
@@ -149,7 +228,7 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
   return (
     <div data-nr="assistant" style={{ padding: "12px 16px 0", flexShrink: 0 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
-        {Reco && (
+        {(ENREG || Reco) && (
           <button data-nr="assistant-micro" onClick={micro} disabled={attente} aria-label="micro"
             className={ecoute ? "nr-pouls" : undefined}
             style={{ width: etroit ? h : h + 12, minHeight: h, borderRadius: etroit ? "50%" : 12, border: etroit ? "none" : "2px solid #8B0000", boxShadow: etroit ? "0 4px 12px rgba(200,16,46,0.28)" : "none", background: ecoute ? (etroit ? "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)" : "#8B0000") : "#fff", color: ecoute ? "#fff" : "#8B0000", opacity: attente ? 0.45 : 1, fontSize: px(26), cursor: "pointer", flexShrink: 0 }}>
@@ -158,11 +237,11 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false }) {
         )}
         <input data-nr="assistant-texte" value={texte} onChange={e => setTexte(e.target.value)} maxLength={400}
           onKeyDown={e => { if (e.key === "Enter") envoyer(); }}
-          placeholder={ecoute ? T.ecoute : etroit ? (lang === "zh" ? "说或输入…" : "Dictez…") : T.invite}
+          placeholder={ecoute ? (ENREG ? T.parlez : T.ecoute) : transcrit ? T.transcrit : etroit ? (lang === "zh" ? "说或输入…" : "Dictez…") : T.invite}
           style={{ flex: 1, minWidth: 0, minHeight: h, borderRadius: etroit ? h / 2 : 12, border: etroit ? "none" : "2px solid #c9bfb6", boxShadow: etroit ? "inset 0 0 0 1.5px #ecdcd0, 0 3px 10px rgba(120,40,20,0.10)" : "none", padding: etroit ? "0 18px" : "0 14px", fontSize: px(19), fontFamily: "inherit", background: "#fff", color: "#1c1c1c" }} />
         <button data-nr="assistant-envoyer" onClick={() => envoyer()} disabled={attente || !texte.trim()}
           style={{ minHeight: h, padding: "0 18px", borderRadius: etroit ? h / 2 : 12, border: "none", background: attente || !texte.trim() ? (etroit ? "#d8cfc8" : "#bbb") : (etroit ? "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)" : "#8B0000"), color: "#fff", fontSize: px(18), fontWeight: 700, fontFamily: "inherit", cursor: "pointer", flexShrink: 0 }}>
-          {attente ? T.cherche : T.ajouter}
+          {transcrit ? T.transcrit : attente ? T.cherche : T.ajouter}
         </button>
       </div>
       {JOURNAL && journal.length > 0 && (

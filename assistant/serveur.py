@@ -13,16 +13,22 @@ Variables (.env a cote, mode 600, jamais dans Git) :
   ASSISTANT_PORT (defaut 8920)             ecoute sur 127.0.0.1 uniquement
   ASSISTANT_ORIGINES                       origines autorisees, separees par des virgules
   ASSISTANT_MAX_JOUR (defaut 90)           plafond local, sous la limite de la passerelle
-Journal : pas de phrase, pas de jeton. Seulement longueur, duree, issue.
+  ASSISTANT_DICTEE=1                       active /dicte (audio -> texte, faster-whisper sur cette machine)
+  ASSISTANT_WHISPER (defaut small), ASSISTANT_WHISPER_DOSSIER, ASSISTANT_WHISPER_FILS (defaut 4)
+Journal : pas de phrase, pas de jeton, pas de son. Seulement longueur, duree, issue.
+Le son recu par /dicte n'est jamais ecrit sur disque : il est transcrit en memoire puis oublie.
 """
-import json, os, sys, threading, time, urllib.error, urllib.request
+import io, json, os, re, sys, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 INTERVALLE = 4.5          # la passerelle exige au moins 4 s entre deux reponses
 ATTENTE_MAX = 5.0         # au-dela, on repond "occupe" plutot que de faire attendre le comptoir
 PHRASE_MAX = 400
-PAR_MINUTE = 8            # par adresse
+PAR_MINUTE = 12           # par adresse (une commande dictee = 2 demandes : /dicte puis /commande)
+DICTE_MAX = 1_500_000     # octets : ~30 s de son compresse, largement
+DICTE_ATTENTE = 8.0       # une transcription a la fois ; au-dela on repond "occupe"
+DICTE_MAX_JOUR = 400
 
 
 def charger_env(chemin):
@@ -90,6 +96,72 @@ def valider(rep, c):
     inc = rep.get("incompris") if isinstance(rep, dict) else None
     inc = [str(x)[:120] for x in inc][:8] if isinstance(inc, list) else []
     return ok[:30], inc, rejets
+
+
+ORDRE_AMORCE = ["boissons", "menus", "desserts", "fruitTea", "milkTea", "carte", "plats", "banhMi", "boBun"]
+
+
+def amorce_fr(carte, jetons=None):
+    """Noms des plats donnes au moteur avant l'ecoute : sans eux « Bò Bún » devient « bobines ».
+    Noms ENTIERS (mesure du 2026-12-28 sur 5 enregistrements : une liste de mots isoles donnait « bobbins de boeuf »,
+    une phrase d'exemple faisait inventer « Coca Zéro »). Le moteur ne lit que ~220 jetons d'amorce et garde la fin :
+    on met donc les noms les plus difficiles en dernier et on retire par le debut jusqu'a tenir dans 200 jetons
+    (ou 520 caracteres quand on ne sait pas compter les jetons)."""
+    noms = [re.sub(r"\s+\d+cl$", "", p["fr"]).strip() for r in ORDRE_AMORCE for p in carte["plats"] if p.get("rayon") == r]
+    noms = list(dict.fromkeys(noms))
+    texte = lambda: "Commande au restaurant Neige Rouge : " + ", ".join(noms) + "."
+    trop = (lambda: jetons(texte()) > 200) if jetons else (lambda: len(texte()) > 520)
+    while len(noms) > 1 and trop():
+        noms.pop(0)
+    return texte()
+
+
+class Dictee:
+    """Transcription sur place. Sans module ou sans modele, /dicte repond « indisponible » : jamais un texte vide
+    qui ressemblerait a « je n'ai rien entendu »."""
+    def __init__(self, carte):
+        self.verrou = threading.Lock()
+        self.petit = threading.Lock()
+        self.modele = None
+        self.jour, self.n = "", 0
+        self.amorces = {"fr": amorce_fr(carte),
+                        "zh": ("红雪餐厅点餐：" + "、".join(dict.fromkeys(p["zh"] for p in carte["plats"] if p.get("zh") and p.get("rayon") != "menus")))[:200] + "。"}
+        if os.environ.get("ASSISTANT_DICTEE") == "1":
+            try:
+                from faster_whisper import WhisperModel
+                self.modele = WhisperModel(os.environ.get("ASSISTANT_WHISPER", "small"), device="cpu", compute_type="int8",
+                                           cpu_threads=int(os.environ.get("ASSISTANT_WHISPER_FILS", "4")),
+                                           download_root=os.environ.get("ASSISTANT_WHISPER_DOSSIER") or None)
+                self.amorces["fr"] = amorce_fr(carte, lambda t: len(self.modele.hf_tokenizer.encode(t).ids))
+            except Exception as e:
+                print("dictee indisponible : %s" % type(e).__name__, flush=True)
+
+    def compte(self, plus=0):
+        j = time.strftime("%Y-%m-%d")
+        with self.petit:
+            if j != self.jour:
+                self.jour, self.n = j, 0
+            self.n += plus
+            return self.n
+
+    def transcrire(self, octets, langue):
+        """Renvoie (corps, issue pour le journal). Ne leve pas."""
+        if self.modele is None:
+            return {"etat": "indisponible"}, "sans_modele"
+        if self.compte() >= DICTE_MAX_JOUR:
+            return {"etat": "quota"}, "quota_local"
+        if not self.verrou.acquire(timeout=DICTE_ATTENTE):
+            return {"etat": "occupe"}, "file"
+        try:
+            self.compte(1)
+            segs, _ = self.modele.transcribe(io.BytesIO(octets), language=langue, beam_size=5, vad_filter=True,
+                                             initial_prompt=self.amorces[langue], condition_on_previous_text=False)
+            texte = " ".join(x.text.strip() for x in segs).strip()[:PHRASE_MAX]
+        except Exception as e:
+            return {"etat": "indisponible"}, type(e).__name__
+        finally:
+            self.verrou.release()
+        return {"etat": "ok", "texte": texte}, "ok car=%d" % len(texte)
 
 
 class Etat:
@@ -167,7 +239,7 @@ def traiter(etat, carte, systeme, phrase, max_jour):
     return {"etat": "ok", "lignes": lignes, "incompris": inc}, "ok l=%d r=%d" % (len(lignes), rejets)
 
 
-def fabrique(etat, carte, systeme, origines, max_jour):
+def fabrique(etat, carte, systeme, origines, max_jour, dictee):
     class H(BaseHTTPRequestHandler):
         server_version = "nr-assistant"
         def log_message(self, *a): pass
@@ -200,16 +272,31 @@ def fabrique(etat, carte, systeme, origines, max_jour):
 
         def do_GET(self):
             if self.path == "/sante":
-                return self._rep(200, {"etat": "ok", "plats": len(carte["plats"]), "aujourdhui": etat.compteur(), "max": max_jour})
+                return self._rep(200, {"etat": "ok", "plats": len(carte["plats"]), "aujourdhui": etat.compteur(), "max": max_jour, "dictee": dictee.modele is not None})
             self._rep(404, {"erreur": "inconnu"})
 
         def do_POST(self):
             t0 = time.time()
             o = self.headers.get("Origin")
-            if self.path != "/commande":
+            chemin, _, requete = self.path.partition("?")
+            if chemin not in ("/commande", "/dicte"):
                 return self._rep(404, {"erreur": "inconnu"})
             if o not in origines:
                 return self._rep(403, {"erreur": "origine"})
+            if chemin == "/dicte":
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    return self._rep(400, {"erreur": "format"}, o)
+                if not 0 < n <= DICTE_MAX:
+                    return self._rep(413, {"erreur": "taille"}, o)
+                if etat.trop_vite(self._ip()):
+                    print("%s trop_vite" % time.strftime("%F %T"), flush=True)
+                    return self._rep(429, {"etat": "trop_vite"}, o)
+                son = self.rfile.read(n)
+                corps, issue = dictee.transcrire(son, "zh" if requete == "lang=zh" else "fr")
+                print("%s dicte oct=%d %.1fs %s" % (time.strftime("%F %T"), n, time.time() - t0, issue), flush=True)
+                return self._rep(200, corps, o)
             try:
                 n = int(self.headers.get("Content-Length") or 0)
                 if not 0 < n <= 4096:
@@ -235,8 +322,10 @@ def creer(dossier=ICI):
     origines = {x.strip() for x in os.environ.get("ASSISTANT_ORIGINES", "").split(",") if x.strip()}
     max_jour = int(os.environ.get("ASSISTANT_MAX_JOUR", "90"))
     etat = Etat(dossier)
+    dictee = Dictee(carte)
     srv = ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("ASSISTANT_PORT", "8920"))),
-                              fabrique(etat, carte, systeme, origines, max_jour))
+                              fabrique(etat, carte, systeme, origines, max_jour, dictee))
+    srv.dictee = dictee
     return srv, etat
 
 

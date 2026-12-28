@@ -120,6 +120,59 @@ class Essais(unittest.TestCase):
         self.assertNotIn(JETON, json.dumps(c))
         self.assertEqual(Fausse.vus[0][1]["messages"][1], {"role": "user", "content": "un coca"})
 
+    # --- /dicte : son -> texte. Le moteur est remplace par un faux ; aucun vrai modele ici.
+    def dicter(self, son=b"RIFFfaux", origine=ORIGINE, requete=""):
+        req = urllib.request.Request(self.url + "/dicte" + requete, son, {"Content-Type": "audio/mp4", **({"Origin": origine} if origine else {})})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.status, json.load(r)
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read() or b"{}")
+        except (ConnectionError, urllib.error.URLError):
+            return 0, {}        # refuse avant la fin de l'envoi (corps trop gros) : la connexion est coupee
+
+    class FauxModele:
+        def __init__(self, textes=("deux bo bun", "et un coca"), erreur=None): self.textes, self.erreur, self.vus = textes, erreur, []
+        def transcribe(self, f, **k):
+            if self.erreur: raise self.erreur
+            self.vus.append((f.read(), k))
+            return [type("S", (), {"text": " " + t})() for t in self.textes], None
+
+    def test_dicte_sans_moteur_dit_indisponible_et_non_texte_vide(self):
+        self.srv.dictee.modele = None
+        self.assertEqual(self.dicter(), (200, {"etat": "indisponible"}))
+
+    def test_dicte_rend_le_texte_et_passe_langue_et_amorce(self):
+        m = self.srv.dictee.modele = self.FauxModele()
+        self.assertEqual(self.dicter(son=b"abc"), (200, {"etat": "ok", "texte": "deux bo bun et un coca"}))
+        self.assertEqual(self.dicter(requete="?lang=zh")[0], 200)
+        self.assertEqual(m.vus[0][0], b"abc")
+        self.assertEqual([k["language"] for _, k in m.vus], ["fr", "zh"])
+        self.assertIn("Bò Bún", m.vus[0][1]["initial_prompt"]); self.assertIn("Banh Mi", m.vus[0][1]["initial_prompt"])
+        self.assertLessEqual(len(m.vus[0][1]["initial_prompt"]), 520)
+        self.assertIn("Bò Bún Boeuf", m.vus[0][1]["initial_prompt"])          # noms entiers, les plus difficiles a la fin
+        self.assertEqual(Fausse.vus, [])            # la dictee n'appelle pas la passerelle
+
+    def test_dicte_son_illisible_dit_indisponible(self):
+        self.srv.dictee.modele = self.FauxModele(erreur=ValueError("son illisible"))
+        self.assertEqual(self.dicter(), (200, {"etat": "indisponible"}))
+
+    def test_dicte_occupee_ne_ressemble_pas_a_rien_entendu(self):
+        self.srv.dictee.modele = self.FauxModele(); ancien = serveur.DICTE_ATTENTE; serveur.DICTE_ATTENTE = 0.2
+        self.srv.dictee.verrou.acquire()
+        try:
+            self.assertEqual(self.dicter(), (200, {"etat": "occupe"}))
+        finally:
+            self.srv.dictee.verrou.release(); serveur.DICTE_ATTENTE = ancien
+
+    def test_dicte_refus(self):
+        m = self.srv.dictee.modele = self.FauxModele()
+        self.assertEqual(self.dicter(origine="https://ailleurs.test")[0], 403)
+        self.assertEqual(self.dicter(origine=None)[0], 403)
+        self.assertIn(self.dicter(son=b"x" * (serveur.DICTE_MAX + 1))[0], (413, 0))
+        self.assertEqual(self.dicter(son=b"")[0], 413)
+        self.assertEqual(m.vus, [])                 # rien n'a ete transcrit
+
     def test_sante_sans_jeton(self):
         with urllib.request.urlopen(self.url + "/sante", timeout=5) as r:
             t = r.read().decode()
