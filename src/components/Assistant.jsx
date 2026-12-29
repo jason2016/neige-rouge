@@ -1,3 +1,4 @@
+import { tx } from "../i18n.js";
 import { useEffect, useRef, useState } from "react";
 import { ASSISTANT_URL, ASSISTANT_VOIX } from "./assistantConfig";
 import { suggerer } from "./suggestions";
@@ -15,6 +16,20 @@ const etroitTactile = typeof window !== "undefined" && !!window.matchMedia?.("(p
 const ENREG = typeof window !== "undefined" && !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 
 const TX = {
+  en: {
+    saisie: "2 bo bun beef, 1 coke…",
+    invite: "Say or type your order…", ajouter: "Add", ecoute: "Listening…", cherche: "Searching…",
+    occupe: "Assistant busy. Try again in a moment, or tap the dishes.",
+    quota: "Assistant unavailable for today. Tap the dishes.",
+    panne: "Assistant unavailable. Tap the dishes.",
+    vite: "Too many requests. Wait a minute.",
+    micro: "Microphone refused or unavailable. Type your order.",
+    silence: "I heard nothing. Tap 🎤 and speak, or type your order.",
+    parlez: "Speak… then ■", transcrit: "Writing…", dictee: "Dictation unavailable for now. Type your order.",
+    relire: "Check the text, then tap “Add”. 🎤 to continue the sentence.",
+    rien: "No dish recognised.", ajoutes: (n) => `${n} added to the cart`,
+    completer: (n) => `${n} to complete`, epuise: "Sold out", incompris: "Not recognised", verifier: "Check the cart before ordering.",
+  },
   fr: {
     saisie: "2 bo bun boeuf, 1 coca…",
     invite: "Dictez ou tapez la commande…", ajouter: "Ajouter", ecoute: "J'écoute…", cherche: "Je cherche…",
@@ -133,7 +148,7 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
       try {
         const ctl = new AbortController();
         const minuteur = setTimeout(() => ctl.abort(), 30000);
-        const rep = await fetch(`${ASSISTANT_URL}/dicte${lang === "zh" ? "?lang=zh" : ""}`, { method: "POST", headers: { "Content-Type": son.type }, body: son, signal: ctl.signal });
+        const rep = await fetch(`${ASSISTANT_URL}/dicte${tx(lang, "", "?lang=zh")}`, { method: "POST", headers: { "Content-Type": son.type }, body: son, signal: ctl.signal });
         clearTimeout(minuteur);
         http = rep.status; d = await rep.json();
       } catch { d = null; }
@@ -262,7 +277,7 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
         )}
         <input data-nr="assistant-texte" ref={champ} autoFocus={focus} value={texte} onChange={e => { setTexte(e.target.value); setChoix(0); }} maxLength={400}
           onKeyDown={touche} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
-          placeholder={ecoute ? (ENREG ? T.parlez : T.ecoute) : transcrit ? T.transcrit : etroit ? (ASSISTANT_VOIX ? (lang === "zh" ? "说或输入…" : "Dictez…") : T.saisie) : (ASSISTANT_VOIX ? T.invite : T.saisie)}
+          placeholder={ecoute ? (ENREG ? T.parlez : T.ecoute) : transcrit ? T.transcrit : etroit ? (ASSISTANT_VOIX ? (tx(lang, "Dictez…", "说或输入…")) : T.saisie) : (ASSISTANT_VOIX ? T.invite : T.saisie)}
           style={{ flex: 1, minWidth: 0, minHeight: h, borderRadius: etroit ? h / 2 : 12, border: etroit ? "none" : "2px solid #c9bfb6", boxShadow: etroit ? "inset 0 0 0 1.5px #ecdcd0, 0 3px 10px rgba(120,40,20,0.10)" : "none", padding: etroit ? "0 18px" : "0 14px", fontSize: px(19), fontFamily: "inherit", background: "#fff", color: "#1c1c1c" }} />
         <button data-nr="assistant-envoyer" onClick={() => envoyer()} disabled={attente || !texte.trim()}
           style={{ minHeight: h, padding: "0 18px", borderRadius: etroit ? h / 2 : 12, border: "none", background: attente || !texte.trim() ? (etroit ? "#d8cfc8" : "#bbb") : (etroit ? "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)" : "#8B0000"), color: "#fff", fontSize: px(18), fontWeight: 700, fontFamily: "inherit", cursor: "pointer", flexShrink: 0 }}>
@@ -315,9 +330,9 @@ export function AssistantFlottant({ lang, px, onLignes, style, largeur = 400, pl
         </div>
       )}
       <button data-nr="assistant-bouton" onClick={() => setOuvert(o => !o)} className="nr-press"
-        aria-expanded={ouvert} aria-label={lang === "zh" ? "打字点餐助手" : "Assistant : taper la commande"}
+        aria-expanded={ouvert} aria-label={tx(lang, "Assistant : taper la commande", "打字点餐助手")}
         style={{ pointerEvents: "auto", minWidth: 46, height: 46, padding: ouvert ? 0 : "0 12px", whiteSpace: "nowrap", borderRadius: 13, border: "none", cursor: "pointer", color: "#fff", fontFamily: "inherit", fontSize: ouvert ? 24 : 15, fontWeight: 800, lineHeight: 1, letterSpacing: 0.5, background: ouvert ? "#3a2a22" : "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)", boxShadow: "0 6px 16px rgba(200,16,46,0.35)" }}>
-        {ouvert ? "×" : lang === "zh" ? "助手" : "Assistant"}
+        {ouvert ? "×" : tx(lang, "Assistant", "助手")}
       </button>
     </div>
   );

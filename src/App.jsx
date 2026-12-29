@@ -1,3 +1,4 @@
+import { tx, EN_PLATS, LANGUES } from "./i18n.js";
 import { useState, useEffect, useRef } from "react";
 import InstallPrompt from "./components/InstallPrompt";
 import { bloquerMiseAJour, operation } from "./components/miseAJour";
@@ -273,7 +274,7 @@ const orderTypeLine = (t) => {
 // Format options object for display: { side: {fr,zh}, base: {fr,zh} } → "Salade d'algues, Riz"
 const optStr = (options, lang) => {
   if (!options) return null;
-  return Object.values(options).map(v => (lang === "zh" ? v.zh : v.fr)).join(", ");
+  return Object.values(options).map(v => (tx(lang, v.fr, v.zh))).join(", ");
 };
 
 const t = {
@@ -343,6 +344,18 @@ const t = {
     add: "添加",
     added: "✓",
   },
+};
+t.en = {
+  ...t.fr,
+  subtitle: "Authentic Vietnamese Cuisine",
+  nav: { menu: "Menu", order: "Order", contact: "Contact" },
+  sections: { menus: "Bento Menus", plats: "Mains", banhMi: "Banh Mi", boBun: "Bò Bún", carte: "Sides", desserts: "Desserts", boissons: "Drinks", milkTea: "Bubble Tea · Milk tea", fruitTea: "Bubble Tea · Fruit tea" },
+  order: {
+    title: "Your order", empty: "Your cart is empty", name: "Name", email: "Email", phone: "Phone", date: "Pickup date", time: "Time",
+    notes: "Notes", submit: "Place order", total: "Total", success: "Order sent!", successMsg: "You will receive a confirmation by email.",
+    back: "New order", pickup: "Eat in / Take away", surPlace: "Eat in", emporter: "Take away",
+  },
+  add: "Add",
 };
 
 const API = import.meta.env.VITE_API_BASE || "https://mcp.clawshow.ai";
@@ -1495,7 +1508,7 @@ function AdminPanel() {
       <div style={{ background: "linear-gradient(135deg, #8B0000 0%, #5c0000 100%)", padding: "16px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h1 style={{ color: "white", fontSize: 18, fontWeight: 700, margin: 0 }}>🔧 {A.title}</h1>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={() => setLang(lang === "fr" ? "zh" : "fr")} style={{ background: "rgba(255,255,255,0.15)", border: "none", color: "white", padding: "5px 12px", borderRadius: 16, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>{A.switchLang}</button>
+          <button onClick={() => setLang(lang !== "zh" ? "zh" : "fr")} style={{ background: "rgba(255,255,255,0.15)", border: "none", color: "white", padding: "5px 12px", borderRadius: 16, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>{A.switchLang}</button>
           <ReglagePosteComptoir />
           <button onClick={() => { localStorage.removeItem("nr_admin"); localStorage.removeItem("nr_admin_key"); setAuthed(false); }} style={{ background: "rgba(255,255,255,0.15)", border: "none", color: "white", padding: "5px 12px", borderRadius: 16, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>{A.logout}</button>
         </div>
@@ -1593,7 +1606,7 @@ function AdminPanel() {
           {pendingBookings.length > 0 && (
             <div style={{ marginBottom: 24 }}>
               <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, color: "#16a34a", marginBottom: 10 }}>
-                ● {lang === "fr" ? "En attente" : "待接待"} ({pendingBookings.length})
+                ● {tx(lang, "En attente", "待接待")} ({pendingBookings.length})
               </div>
               {pendingBookings.map(b => (
                 <div key={b.id} style={{ background: "white", borderRadius: 16, padding: 16, marginBottom: 10, border: "2px solid #16a34a", position: "relative" }}>
@@ -1637,7 +1650,7 @@ function AdminPanel() {
           {arrivedBookings.length > 0 && (
             <div style={{ marginBottom: 24 }}>
               <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, color: "#1d4ed8", marginBottom: 10 }}>
-                🔵 {lang === "fr" ? "Arrivé" : "已到店"} ({arrivedBookings.length})
+                🔵 {tx(lang, "Arrivé", "已到店")} ({arrivedBookings.length})
               </div>
               {arrivedBookings.map(b => (
                 <div key={b.id} style={{ background: "white", borderRadius: 14, padding: 14, marginBottom: 8, border: "2px solid #1d4ed8", opacity: 0.85 }}>
@@ -1647,10 +1660,10 @@ function AdminPanel() {
                     <span style={{ fontSize: 12, color: "#999" }}>{b.booking_time} · {b.guests || 1} pers.</span>
                   </div>
                   <div style={{ fontSize: 12, color: "#1d4ed8", marginBottom: 8 }}>
-                    ✅ {lang === "fr" ? "Client en salle — commande dans l'onglet Commandes" : "客人已到店 — 订单在Commandes标签"}
+                    ✅ {tx(lang, "Client en salle — commande dans l'onglet Commandes", "客人已到店 — 订单在Commandes标签")}
                   </div>
                   <button onClick={() => setTab("commandes")} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid #1d4ed8", background: "rgba(29,78,216,0.06)", color: "#1d4ed8", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
-                    → {lang === "fr" ? "Voir les commandes" : "查看订单"}
+                    → {tx(lang, "Voir les commandes", "查看订单")}
                   </button>
                 </div>
               ))}
@@ -1683,7 +1696,7 @@ function ItemRow({ item, lang, qty, onAdd, onRemove, soldOut, e = 1, b = 28 }) {
             {item.price.toFixed(2)}€
           </span>
           {soldOut && <span style={{ background: "#fee2e2", color: "#dc2626", borderRadius: 4, padding: "1px 7px", fontSize: f(11), fontWeight: 700 }}>
-            {lang === "zh" ? "售完" : "Épuisé"}
+            {tx(lang, "Épuisé", "售完")}
           </span>}
         </div>
         <div style={{ fontSize: f(12.5), color: e > 1 ? "#6b6b6b" : "#888", marginTop: 3, lineHeight: 1.4 }}>
@@ -1693,13 +1706,13 @@ function ItemRow({ item, lang, qty, onAdd, onRemove, soldOut, e = 1, b = 28 }) {
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
         {qty > 0 && !soldOut && (
           <>
-            <button data-nr="plat-moins" aria-label={lang === "zh" ? "减一份" : "Retirer un"} onClick={() => onRemove(item.id)} style={{
+            <button data-nr="plat-moins" aria-label={tx(lang, "Retirer un", "减一份")} onClick={() => onRemove(item.id)} style={{
               ...rond, border: "1.5px solid #ccc", background: "white", color: "#666", cursor: "pointer",
             }}>−</button>
             <span data-nr="plat-nb" style={{ minWidth: 24, textAlign: "center", fontWeight: 700, fontSize: f(15), color: "#8B0000" }}>{qty}</span>
           </>
         )}
-        <button data-nr="plat-plus" aria-label={lang === "zh" ? "加一份" : "Ajouter"} onClick={() => !soldOut && onAdd(item.id)} disabled={soldOut} style={{
+        <button data-nr="plat-plus" aria-label={tx(lang, "Ajouter", "加一份")} onClick={() => !soldOut && onAdd(item.id)} disabled={soldOut} style={{
           ...rond,
           border: soldOut ? "1.5px solid #ddd" : qty > 0 ? "1.5px solid #8B0000" : "1.5px solid #ccc",
           background: soldOut ? "#f5f5f5" : qty > 0 ? "#8B0000" : "white",
@@ -1723,20 +1736,20 @@ function BentoRow({ item, lang, count, onAdd, onRemoveLast, e = 1, b = 28 }) {
           <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: "#8B0000", fontSize: f(14) }}>{item.price.toFixed(2)}€</span>
         </div>
         <div style={{ fontSize: f(12.5), color: e > 1 ? "#6b6b6b" : "#888", marginTop: 3, lineHeight: 1.4 }}>
-          {lang === "zh" ? item.descZh : item.desc}
+          {tx(lang, item.desc, item.descZh)}
         </div>
         <div style={{ fontSize: f(12), color: "#8B0000", marginTop: 4, fontWeight: 500 }}>
-          {lang === "zh" ? "点击选择配置 →" : "Personnaliser →"}
+          {tx(lang, "Personnaliser →", "点击选择配置 →")}
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
         {count > 0 && (
           <>
-            <button data-nr="plat-moins" aria-label={lang === "zh" ? "减一份" : "Retirer un"} onClick={ev => { ev.stopPropagation(); onRemoveLast(); }} style={{ ...rond, border: "1.5px solid #ccc", background: "white", color: "#666" }}>−</button>
+            <button data-nr="plat-moins" aria-label={tx(lang, "Retirer un", "减一份")} onClick={ev => { ev.stopPropagation(); onRemoveLast(); }} style={{ ...rond, border: "1.5px solid #ccc", background: "white", color: "#666" }}>−</button>
             <span data-nr="plat-nb" style={{ minWidth: 24, textAlign: "center", fontWeight: 700, fontSize: f(15), color: "#8B0000" }}>{count}</span>
           </>
         )}
-        <button data-nr="plat-plus" aria-label={lang === "zh" ? "选择配置" : "Personnaliser"} onClick={onAdd} style={{ ...rond, border: count > 0 ? "1.5px solid #8B0000" : "1.5px solid #ccc", background: count > 0 ? "#8B0000" : "white", color: count > 0 ? "white" : "#666" }}>+</button>
+        <button data-nr="plat-plus" aria-label={tx(lang, "Personnaliser", "选择配置")} onClick={onAdd} style={{ ...rond, border: count > 0 ? "1.5px solid #8B0000" : "1.5px solid #ccc", background: count > 0 ? "#8B0000" : "white", color: count > 0 ? "white" : "#666" }}>+</button>
       </div>
     </div>
   );
@@ -1770,9 +1783,9 @@ function PiedChoix({ lang, pret, quantite, qte, setQte, prix, fs, onAjouter }) {
   return (
     <div data-nr="choix-pied" style={{ position: "sticky", bottom: 0, background: "white", borderTop: "1px solid #e5ded6", padding: "10px 0 16px", display: "flex", alignItems: "center", gap: 8 }}>
       {quantite && <>
-        <button data-nr="choix-moins" aria-label={lang === "zh" ? "减一份" : "Un de moins"} onClick={() => setQte(q => Math.max(1, q - 1))} disabled={qte <= 1} style={{ ...rond, border: "none", background: "#f3ebe4", color: "#1a1410", opacity: qte <= 1 ? 0.4 : 1 }}>−</button>
+        <button data-nr="choix-moins" aria-label={tx(lang, "Un de moins", "减一份")} onClick={() => setQte(q => Math.max(1, q - 1))} disabled={qte <= 1} style={{ ...rond, border: "none", background: "#f3ebe4", color: "#1a1410", opacity: qte <= 1 ? 0.4 : 1 }}>−</button>
         <span data-nr="choix-qte" style={{ minWidth: 28, textAlign: "center", fontSize: fs(20), fontWeight: 800 }}>{qte}</span>
-        <button data-nr="choix-plus" aria-label={lang === "zh" ? "加一份" : "Un de plus"} onClick={() => setQte(q => Math.min(20, q + 1))} style={{ ...rond, border: "none", background: DEGRADE, color: "white", boxShadow: OMBRE_ROUGE }}>+</button>
+        <button data-nr="choix-plus" aria-label={tx(lang, "Un de plus", "加一份")} onClick={() => setQte(q => Math.min(20, q + 1))} style={{ ...rond, border: "none", background: DEGRADE, color: "white", boxShadow: OMBRE_ROUGE }}>+</button>
       </>}
       <button data-nr="choix-ajouter" onClick={() => pret && onAjouter()} disabled={!pret} style={{
         flex: 1, minHeight: 54, padding: "8px 10px", borderRadius: 27, border: "none", fontFamily: "inherit",
@@ -1780,8 +1793,8 @@ function PiedChoix({ lang, pret, quantite, qte, setQte, prix, fs, onAjouter }) {
         fontSize: fs(pret ? 17 : 15), fontWeight: 800, cursor: pret ? "pointer" : "default",
       }}>
         {pret
-          ? `${lang === "zh" ? "✓ 加入" : "✓ Ajouter"} · ${(prix * qte).toFixed(2)}€`
-          : (lang === "zh" ? "请完成选择" : "Faites vos choix")}
+          ? `${tx(lang, "✓ Ajouter", "✓ 加入")} · ${(prix * qte).toFixed(2)}€`
+          : (tx(lang, "Faites vos choix", "请完成选择"))}
       </button>
     </div>
   );
@@ -1827,13 +1840,13 @@ function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, 
             <div style={{ fontSize: fs(22), fontWeight: 700 }}>{item.name}</div>
             <div style={compact ? { color: ROUGE, fontWeight: 800, marginTop: 2, fontSize: fs(19), letterSpacing: -0.3 } : { fontFamily: "'JetBrains Mono', monospace", color: "#8B0000", fontWeight: 700, marginTop: 2, fontSize: fs(16) }}>{item.price.toFixed(2)}€</div>
           </div>
-          <button data-nr="choix-fermer" aria-label={lang === "zh" ? "关闭" : "Fermer"} onClick={onClose} style={{ background: "#f0f0f0", border: "none", borderRadius: "50%", width: compact ? 44 : fs(36), height: compact ? 44 : fs(36), fontSize: compact ? 24 : fs(20), color: "#1a1410", cursor: "pointer", flexShrink: 0 }}>×</button>
+          <button data-nr="choix-fermer" aria-label={tx(lang, "Fermer", "关闭")} onClick={onClose} style={{ background: "#f0f0f0", border: "none", borderRadius: "50%", width: compact ? 44 : fs(36), height: compact ? 44 : fs(36), fontSize: compact ? 24 : fs(20), color: "#1a1410", cursor: "pointer", flexShrink: 0 }}>×</button>
         </div>
 
         {config.fixed && config.fixed.map((f, i) => (
           <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "#f9f9f9", borderRadius: 10, padding: compact ? "6px 12px" : "10px 14px", marginBottom: compact ? 8 : 12, fontSize: fs(14), color: "#555" }}>
             <span style={{ color: "#8B0000", fontWeight: 700 }}>✓</span>
-            <span>{lang === "zh" ? f[1] : f[0]}</span>
+            <span>{tx(lang, f[0], f[1])}</span>
           </div>
         ))}
 
@@ -1851,22 +1864,22 @@ function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, 
           return (
             <div key={si} data-nr="choix-groupe" style={{ marginBottom: compact ? 12 : 20 }}>
               <div style={{ fontSize: echelle > 1 || compact ? fs(14) : 12, fontWeight: 700, color: echelle > 1 || compact ? "#5b524b" : "#999", textTransform: "uppercase", letterSpacing: echelle > 1 || compact ? 1 : 2, marginBottom: compact ? 6 : 10 }}>
-                {si + 1} / {steps.length} · {lang === "zh" ? s.zh : s.fr}
+                {si + 1} / {steps.length} · {tx(lang, s.fr, s.zh)}
               </div>
               {!isCurrent && sel ? (
                 <button onClick={() => goToStep(si)} style={{ padding: "12px 16px", borderRadius: 12, border: "2px solid #8B0000", background: "rgba(139,0,0,0.06)", color: "#8B0000", fontSize: fs(15), fontWeight: 600, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-                  <span>✓ {lang === "zh" ? sel.zh : sel.fr}</span>
-                  <span style={{ fontSize: 12, opacity: 0.7 }}>{lang === "zh" ? "修改 ↩" : "modifier ↩"}</span>
+                  <span>✓ {tx(lang, sel.fr, sel.zh)}</span>
+                  <span style={{ fontSize: 12, opacity: 0.7 }}>{tx(lang, "modifier ↩", "修改 ↩")}</span>
                 </button>
               ) : (
                 <div style={listeChoix(echelle, compact)}>
                   {s.opts.map(opt => compact ? (
                     <button key={opt[0]} data-nr="choix-option" aria-pressed={sel?.fr === opt[0]} onClick={() => pick(s.key, opt)} style={choixCompact(sel?.fr === opt[0], fs(16))}>
-                      {lang === "zh" ? opt[1] : opt[0]}
+                      {tx(lang, opt[0], opt[1])}
                     </button>
                   ) : (
                     <button key={opt[0]} onClick={() => pick(s.key, opt)} style={{ padding: "16px 18px", borderRadius: 12, border: "1.5px solid #e5e5e5", background: "white", color: "#333", fontSize: fs(16), fontWeight: echelle > 1 ? 700 : 500, cursor: "pointer", textAlign: "left", ...(echelle > 1 ? { flex: "1 1 220px", minHeight: 64 } : {}) }}>
-                      {lang === "zh" ? opt[1] : opt[0]}
+                      {tx(lang, opt[0], opt[1])}
                     </button>
                   ))}
                 </div>
@@ -1888,8 +1901,8 @@ function MenuCustomizer({ item, lang, onConfirm, onClose, echelle = 1, initial, 
             animation: allDone ? "nr-breathe 1.5s ease-in-out infinite" : "none",
           }}>
             {allDone
-              ? (lang === "zh" ? "✓ 加入购物车" : "✓ Ajouter au panier")
-              : (lang === "zh" ? "请完成选择" : "Veuillez compléter votre choix")}
+              ? (tx(lang, "✓ Ajouter au panier", "✓ 加入购物车"))
+              : (tx(lang, "Veuillez compléter votre choix", "请完成选择"))}
           </button>
           {allDone && (
             /* pointer-events:none → never blocks clicks; right-side → never covers text */
@@ -1945,12 +1958,12 @@ function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial
             <div style={{ fontSize: fs(22), fontWeight: 700 }}>{item.name}</div>
             <div style={compact ? { color: ROUGE, fontWeight: 800, marginTop: 2, fontSize: fs(19), letterSpacing: -0.3 } : { fontFamily: "'JetBrains Mono', monospace", color: "#8B0000", fontWeight: 700, marginTop: 2, fontSize: fs(16) }}>{(item.price + priceAdj).toFixed(2)}€</div>
           </div>
-          <button data-nr="choix-fermer" aria-label={lang === "zh" ? "关闭" : "Fermer"} onClick={onClose} style={{ background: "#f0f0f0", border: "none", borderRadius: "50%", width: compact ? 44 : fs(36), height: compact ? 44 : fs(36), fontSize: compact ? 24 : fs(20), color: "#1a1410", cursor: "pointer", flexShrink: 0 }}>×</button>
+          <button data-nr="choix-fermer" aria-label={tx(lang, "Fermer", "关闭")} onClick={onClose} style={{ background: "#f0f0f0", border: "none", borderRadius: "50%", width: compact ? 44 : fs(36), height: compact ? 44 : fs(36), fontSize: compact ? 24 : fs(20), color: "#1a1410", cursor: "pointer", flexShrink: 0 }}>×</button>
         </div>
         {visibleOptions.map(opt => (
           <div key={opt.key} data-nr="choix-groupe" style={{ marginBottom: compact ? 12 : 20 }}>
             <div style={{ fontSize: echelle > 1 || compact ? fs(14) : 12, fontWeight: 700, color: echelle > 1 || compact ? "#5b524b" : "#999", textTransform: "uppercase", letterSpacing: echelle > 1 || compact ? 1 : 2, marginBottom: compact ? 6 : 10 }}>
-              {lang === "zh" ? opt.zh : opt.fr}
+              {tx(lang, opt.fr, opt.zh)}
               {opt.required && <span style={{ color: "#8B0000", marginLeft: 4 }}>*</span>}
             </div>
             <div style={listeChoix(echelle, compact)}>
@@ -1958,7 +1971,7 @@ function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial
                 const selected = selections[opt.key]?.value === choice.value;
                 if (compact) return (
                   <button key={choice.value} data-nr="choix-option" aria-pressed={selected} onClick={() => pick(opt.key, choice)} style={choixCompact(selected, fs(16))}>
-                    {lang === "zh" ? choice.zh : choice.fr}
+                    {tx(lang, choice.fr, choice.zh)}
                   </button>
                 );
                 return (
@@ -1970,7 +1983,7 @@ function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial
                     fontSize: fs(15), fontWeight: selected || echelle > 1 ? 700 : 500, cursor: "pointer",
                     ...(echelle > 1 ? { flex: "1 1 220px", minHeight: 64 } : {}),
                   }}>
-                    {lang === "zh" ? choice.zh : choice.fr}
+                    {tx(lang, choice.fr, choice.zh)}
                   </button>
                 );
               })}
@@ -1990,8 +2003,8 @@ function ItemOptionsModal({ item, lang, onConfirm, onClose, echelle = 1, initial
             animation: allSelected ? "nr-breathe 1.5s ease-in-out infinite" : "none",
           }}>
             {allSelected
-              ? (lang === "zh" ? "✓ 加入购物车" : "✓ Ajouter au panier")
-              : (lang === "zh" ? "请完成选择" : "Veuillez compléter votre choix")}
+              ? (tx(lang, "✓ Ajouter au panier", "✓ 加入购物车"))
+              : (tx(lang, "Veuillez compléter votre choix", "请完成选择"))}
           </button>
           {allSelected && (
             /* pointer-events:none → never blocks clicks; right-side → never covers text */
@@ -2038,7 +2051,7 @@ function LandingPage() {
         background: "linear-gradient(135deg, #8B0000 0%, #5c0000 100%)",
         padding: "60px 20px 48px", textAlign: "center", position: "relative",
       }}>
-        <button onClick={() => setLang(lang === "fr" ? "zh" : "fr")} style={{
+        <button onClick={() => setLang(lang !== "zh" ? "zh" : "fr")} style={{
           position: "absolute", top: 16, right: 16,
           background: "rgba(255,255,255,0.15)", border: "none", color: "rgba(255,255,255,0.9)",
           padding: "5px 12px", borderRadius: 16, fontSize: 12, fontWeight: 600, cursor: "pointer",
@@ -2046,7 +2059,7 @@ function LandingPage() {
         <img src={LOGO_URL} alt="Neige Rouge 红雪" style={{ maxWidth: 200, display: "block", margin: "0 auto 20px" }} />
         <div style={{ fontSize: 11, letterSpacing: 4, textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginBottom: 12 }}>{T.tagline}</div>
         <h1 style={{
-          fontFamily: lang === "zh" ? "'Noto Serif SC', serif" : "'Playfair Display', serif",
+          fontFamily: tx(lang, "'Playfair Display', serif", "'Noto Serif SC', serif"),
           fontSize: lang === "zh" ? 48 : 52, fontWeight: 900, color: "white", margin: 0, lineHeight: 1.1,
         }}>{T.title}</h1>
         <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 16, marginTop: 10, fontWeight: 400 }}>{T.subtitle}</p>
@@ -2061,9 +2074,9 @@ function LandingPage() {
           color: "white", textAlign: "center", textDecoration: "none",
           fontSize: 20, fontWeight: 700, boxSizing: "border-box",
         }}>
-          {lang === "fr" ? "Commander" : "点单"}
+          {tx(lang, "Commander", "点单")}
           <div style={{ fontSize: 13, fontWeight: 400, opacity: 0.8, marginTop: 6 }}>
-            {lang === "fr" ? "Sur place ou à emporter" : "堂食或打包"}
+            {tx(lang, "Sur place ou à emporter", "堂食或打包")}
           </div>
         </a>
       </div>
@@ -2143,7 +2156,7 @@ function OrderPage() {
   const grand = modeComptoir && large;
   const [taille, setTailleEtat] = useState(lireTaille);
   const setTaille = (n) => { setTailleEtat(n); try { localStorage.setItem(CLE_TAILLE, String(n)); } catch { /* stockage indisponible */ } };
-  const k = TAILLES[taille - 1];
+  const k = TAILLES[(grand ? taille : 1) - 1];
   const px = (n) => Math.round(n * k);
   const pxM = (n) => Math.round(n * k);
   const [onglet, setOnglet] = useState("menus");
@@ -2342,7 +2355,7 @@ function OrderPage() {
     if (estPosteComptoir() && !sessionValide()) setComptoirExpire(true);
     if (orderType !== "dine_in" && orderType !== "takeaway") {
       setOrderTypeMissing(true);
-      setSubmitError(lang === "zh" ? "请选择：堂食 或 打包" : "Veuillez choisir : Sur place ou À emporter");
+      setSubmitError(tx(lang, "Veuillez choisir : Sur place ou À emporter", "请选择：堂食 或 打包"));
       return;
     }
     setSubmitting(true);
@@ -2389,6 +2402,7 @@ function OrderPage() {
       if (!ckRes.ok || !ckData.success) {
         setSubmitError(lang === "zh"
           ? `订单 ${orderData.order_number} 未能送达厨房。请再点一次「下单」;若仍失败,请刷新页面并到柜台出示此号码。`
+          : lang === "en" ? `Order ${orderData.order_number} could not be sent to the kitchen. Tap "Order" again; if it fails again, refresh the page and show this number at the counter.`
           : `La commande ${orderData.order_number} n'a pas pu être transmise à la cuisine. Appuyez de nouveau sur « Commander » ; si cela échoue encore, rafraîchissez la page et montrez ce numéro au comptoir.`);
         return;
       }
@@ -2412,7 +2426,7 @@ function OrderPage() {
         window.location.hash = `pending-counter?order_id=${orderData.order_id}&amount=${total.toFixed(2)}`;
       }
     } catch {
-      setSubmitError(lang === "fr" ? "Erreur de connexion" : "网络错误");
+      setSubmitError(tx(lang, "Erreur de connexion", "网络错误"));
     } finally {
       setSubmitting(false);
     }
@@ -2425,20 +2439,21 @@ function OrderPage() {
         <div data-nr="comptoir-grand" style={{ height: "100dvh", boxSizing: "border-box", paddingTop: HAUT_RECETTE, display: "flex", flexDirection: "column", overflow: "hidden", fontFamily: POLICE_GRAND, color: "#1a1410", background: "#f6f3ef" }}>
           <div style={{ background: "#8B0000", color: "white", display: "flex", alignItems: "center", gap: 14, padding: "8px 16px", flexShrink: 0 }}>
             <a href="#" aria-label="Accueil" style={{ color: "white", textDecoration: "none", fontSize: 24, fontWeight: 700, padding: "4px 8px" }}>←</a>
-            <span style={{ fontSize: 21, fontWeight: 700 }}>{lang === "fr" ? "Commander" : "点餐"}</span>
+            <span style={{ fontSize: 21, fontWeight: 700 }}>{tx(lang, "Commander", "点餐")}</span>
             <span data-nr="badge-comptoir" style={{ background: "#facc15", color: "#1a1a1a", fontSize: 14, fontWeight: 800, padding: "4px 10px", borderRadius: 8 }}>
-              {lang === "fr" ? "Mode comptoir" : "柜台模式"}
+              {tx(lang, "Mode comptoir", "柜台模式")}
             </span>
             {comptoirExpire && <button onClick={() => setConnexionComptoir(true)} data-nr="reconnecter" style={{ border: "none", background: "#b45309", color: "white", borderRadius: 8, padding: "8px 12px", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
-              {lang === "fr" ? "Session expirée — se reconnecter" : "登录已过期 — 重新登录"}
+              {tx(lang, "Session expirée — se reconnecter", "登录已过期 — 重新登录")}
             </button>}
             <div style={{ marginLeft: "auto", display: "flex", gap: 10 }}>
-              <div data-nr="taille" role="group" aria-label={lang === "fr" ? "Taille du texte" : "字号"} style={{ display: "flex", border: "2px solid white", borderRadius: 8, overflow: "hidden" }}>
+              <div data-nr="taille" role="group" aria-label={tx(lang, "Taille du texte", "字号")} style={{ display: "flex", border: "2px solid white", borderRadius: 8, overflow: "hidden" }}>
                 {[1, 2, 3].map(n => <button key={n} onClick={() => setTaille(n)} aria-pressed={taille === n} style={segStyle(taille === n)}>{["A", "A+", "A++"][n - 1]}</button>)}
               </div>
               <div role="group" aria-label="Langue" style={{ display: "flex", border: "2px solid white", borderRadius: 8, overflow: "hidden" }}>
                 <button onClick={() => setLang("fr")} aria-pressed={lang === "fr"} style={segStyle(lang === "fr")}>FR</button>
                 <button onClick={() => setLang("zh")} aria-pressed={lang === "zh"} style={segStyle(lang === "zh")}>中文</button>
+                <button onClick={() => setLang("en")} aria-pressed={lang === "en"} style={segStyle(lang === "en")}>EN</button>
               </div>
             </div>
           </div>
@@ -2460,8 +2475,8 @@ function OrderPage() {
                 {platsOnglet.map(item => {
                   const nb = nbTuile(item);
                   const epuise = !!stock[item.id]?.sold_out;
-                  const sous = onglet === "menus" ? (lang === "zh" ? item.descZh : item.desc)
-                    : (lang === "zh" ? item.name : (item.descZh || item.desc));
+                  const sous = onglet === "menus" ? (tx(lang, item.desc, item.descZh))
+                    : lang === "en" ? (EN_PLATS[item.name] || null) : (lang === "zh" ? item.name : (item.descZh || item.desc));
                   const titre = onglet !== "menus" && lang === "zh" && item.descZh ? item.descZh : item.name;
                   return (
                     <button key={item.id} data-nr="tuile" data-id={item.id} disabled={epuise} onClick={() => toucherTuile(item)} style={{
@@ -2473,8 +2488,8 @@ function OrderPage() {
                       <span style={{ fontSize: px(21), fontWeight: 700, lineHeight: 1.2, paddingRight: 40 }}>{titre}</span>
                       {sous && <span style={{ fontSize: px(16), color: "#5b524b", lineHeight: 1.3 }}>{sous}</span>}
                       {epuise
-                        ? <span style={{ fontSize: px(15), fontWeight: 700, color: "#b91c1c" }}>{lang === "zh" ? "售完" : "Épuisé"}</span>
-                        : (item.options || onglet === "menus") && <span style={{ fontSize: px(14), fontWeight: 700, color: "#8B0000" }}>{lang === "zh" ? "需选择" : "avec choix"}</span>}
+                        ? <span style={{ fontSize: px(15), fontWeight: 700, color: "#b91c1c" }}>{tx(lang, "Épuisé", "售完")}</span>
+                        : (item.options || onglet === "menus") && <span style={{ fontSize: px(14), fontWeight: 700, color: "#8B0000" }}>{tx(lang, "avec choix", "需选择")}</span>}
                       <span style={{ marginTop: "auto", fontSize: px(20), fontWeight: 700, color: "#8B0000" }}>{item.price.toFixed(2)}€</span>
                       {nb > 0 && <span data-nr="tuile-nb" style={{ position: "absolute", top: 8, right: 8, background: "#8B0000", color: "white", fontWeight: 700, fontSize: px(18), minWidth: 36, height: 36, borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{nb}</span>}
                     </button>
@@ -2487,16 +2502,16 @@ function OrderPage() {
             <div data-nr="panneau" style={{ minHeight: 0, display: "flex", flexDirection: "column", background: "white" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", borderBottom: "2px solid #d9d0c8", flexShrink: 0 }}>
                 <span style={{ fontSize: px(21), fontWeight: 700 }}>
-                  {lang === "fr" ? "Commande" : "订单"} · {cartCount} {lang === "fr" ? (cartCount > 1 ? "articles" : "article") : "件"}
+                  {tx(lang, "Commande", "订单")} · {cartCount} {lang === "zh" ? "件" : lang === "en" ? (cartCount > 1 ? "items" : "item") : (cartCount > 1 ? "articles" : "article")}
                 </span>
                 {cartCount > 0 && <button data-nr="vider" onClick={() => (viderDemande ? vider() : setViderDemande(true))} onBlur={() => setViderDemande(false)} style={{
                   marginLeft: "auto", border: `2px solid ${viderDemande ? "#b91c1c" : "#d9d0c8"}`, background: viderDemande ? "#b91c1c" : "white",
                   color: viderDemande ? "white" : "#1a1410", borderRadius: 8, padding: "6px 12px", fontSize: px(16), fontWeight: 700, minHeight: 44, cursor: "pointer", fontFamily: "inherit",
-                }}>{viderDemande ? (lang === "fr" ? "Tout effacer ?" : "确认清空？") : (lang === "fr" ? "Vider" : "清空")}</button>}
+                }}>{viderDemande ? (tx(lang, "Tout effacer ?", "确认清空？")) : (tx(lang, "Vider", "清空"))}</button>}
               </div>
               <div data-nr="lignes" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 16px" }}>
                 {lignes.length === 0 && <div style={{ color: "#5b524b", fontSize: px(19), padding: "40px 0", textAlign: "center" }}>
-                  {lang === "fr" ? "Touchez un plat pour l’ajouter" : "点一下菜就加入订单"}
+                  {tx(lang, "Touchez un plat pour l’ajouter", "点一下菜就加入订单")}
                 </div>}
                 {lignes.map(l => (
                   <div key={l.cle} data-nr="ligne" ref={l.cle === derniere ? refDerniere : null} style={{
@@ -2509,16 +2524,16 @@ function OrderPage() {
                       <div style={{ fontSize: px(18), fontWeight: 700, color: "#8B0000" }}>{(l.price * l.qty).toFixed(2)}€</div>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <button data-nr="moins" aria-label={lang === "fr" ? "Retirer un" : "减一份"} onClick={() => moinsLigne(l)} style={{ width: 52, height: 52, borderRadius: 10, border: "2px solid #1a1410", background: "white", color: "#1a1410", fontSize: 28, fontWeight: 700, lineHeight: 1, cursor: "pointer" }}>−</button>
+                      <button data-nr="moins" aria-label={tx(lang, "Retirer un", "减一份")} onClick={() => moinsLigne(l)} style={{ width: 52, height: 52, borderRadius: 10, border: "2px solid #1a1410", background: "white", color: "#1a1410", fontSize: 28, fontWeight: 700, lineHeight: 1, cursor: "pointer" }}>−</button>
                       <b style={{ fontSize: px(22), minWidth: 30, textAlign: "center" }}>{l.qty}</b>
-                      <button data-nr="plus" aria-label={lang === "fr" ? "Ajouter un" : "加一份"} onClick={() => plusLigne(l)} style={{ width: 52, height: 52, borderRadius: 10, border: "2px solid #8B0000", background: "#8B0000", color: "white", fontSize: 28, fontWeight: 700, lineHeight: 1, cursor: "pointer" }}>+</button>
+                      <button data-nr="plus" aria-label={tx(lang, "Ajouter un", "加一份")} onClick={() => plusLigne(l)} style={{ width: 52, height: 52, borderRadius: 10, border: "2px solid #8B0000", background: "#8B0000", color: "white", fontSize: 28, fontWeight: 700, lineHeight: 1, cursor: "pointer" }}>+</button>
                     </div>
                   </div>
                 ))}
               </div>
               <div data-nr="pied" style={{ borderTop: "3px solid #8B0000", padding: "10px 16px 14px", display: "flex", flexDirection: "column", gap: 10, flexShrink: 0 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                  <span style={{ fontSize: px(19), fontWeight: 700 }}>{lang === "fr" ? "Total" : "合计"}</span>
+                  <span style={{ fontSize: px(19), fontWeight: 700 }}>{tx(lang, "Total", "合计")}</span>
                   <span data-nr="total" style={{ fontSize: px(32), fontWeight: 700, color: "#8B0000" }}>{total.toFixed(2)}€</span>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
@@ -2527,7 +2542,7 @@ function OrderPage() {
                       border: orderType === opt.key ? "3px solid #8B0000" : orderTypeMissing ? "3px solid #b91c1c" : "2px solid #d9d0c8",
                       background: orderType === opt.key ? "#fbeaea" : "white", color: orderType === opt.key ? "#8B0000" : "#1a1410",
                       borderRadius: 12, fontSize: px(20), fontWeight: 700, minHeight: 60, cursor: "pointer", fontFamily: "inherit",
-                    }}>{lang === "zh" ? opt.zh : opt.fr}</button>
+                    }}>{tx(lang, opt.fr, opt.zh)}</button>
                   ))}
                 </div>
                 {submitError && <div data-nr="erreur" style={{ color: "#b91c1c", fontWeight: 700, fontSize: px(17) }}>{submitError}</div>}
@@ -2536,7 +2551,7 @@ function OrderPage() {
                   background: submitting || cartCount === 0 ? "#cfc6be" : "#8B0000", color: submitting || cartCount === 0 ? "#6b625b" : "white",
                   cursor: submitting || cartCount === 0 ? "default" : "pointer",
                 }}>
-                  {submitting ? (lang === "fr" ? "Envoi..." : "提交中...") : `${lang === "fr" ? "Commander" : "下单"}${cartCount ? " · " + total.toFixed(2) + "€" : ""}`}
+                  {submitting ? (tx(lang, "Envoi...", "提交中...")) : `${tx(lang, "Commander", "下单")}${cartCount ? " · " + total.toFixed(2) + "€" : ""}`}
                 </button>
               </div>
             </div>
@@ -2547,31 +2562,24 @@ function OrderPage() {
       {/* « fixed » et non « sticky » : #root a overflow-x:hidden (index.css), ce qui desactive sticky. */}
       {!grand && <div ref={refTete} data-nr="m-tete" style={{ position: "fixed", top: HAUT_RECETTE, left: 0, right: 0, zIndex: 90, background: "#fff7f1", borderBottom: "1px solid #ecdcd0" }}>
         <div style={{ background: DEGRADE, padding: "8px 10px", display: "flex", alignItems: "center", gap: 6, borderRadius: "0 0 20px 20px", borderBottom: "2px solid #8f0a1e" }}>
-          <a href="#" data-nr="m-retour" aria-label={lang === "fr" ? "Retour" : "返回"} style={{ color: "white", textDecoration: "none", fontSize: 22, lineHeight: 1, minWidth: 36, minHeight: 40, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>←</a>
+          <a href="#" data-nr="m-retour" aria-label={tx(lang, "Retour", "返回")} style={{ color: "white", textDecoration: "none", fontSize: 22, lineHeight: 1, minWidth: 36, minHeight: 40, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>←</a>
           <h1 style={{
             fontSize: "clamp(15px, 4.4vw, 18px)", fontWeight: 800, letterSpacing: -0.3, color: "white", margin: 0, flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-          }}>{lang === "fr" ? "Commander" : "点餐"}</h1>
-          <div data-nr="m-taille" role="group" aria-label={lang === "fr" ? "Taille du texte" : "字号"} style={{ display: "flex", background: "rgba(255,255,255,0.20)", borderRadius: 14, padding: 3, flexShrink: 0 }}>
-            {[1, 2, 3].map(n => <button key={n} onClick={() => setTaille(n)} aria-pressed={taille === n} style={{
-              border: "none", background: taille === n ? "white" : "transparent", color: taille === n ? ROUGE : "white",
-              borderRadius: 11,
-              padding: "0 4px", minHeight: 36, minWidth: 30, fontSize: 12 + n * 2, fontWeight: 800, cursor: "pointer",
-            }}>{["A", "A+", "A++"][n - 1]}</button>)}
-          </div>
-          {/* Les deux langues sont affichees ; celle en cours est en blanc. « m-langue » designe celle qu'on peut choisir. */}
-          <div data-nr="m-langues" role="group" aria-label={lang === "fr" ? "Langue" : "语言"} style={{ display: "flex", background: "rgba(255,255,255,0.20)", borderRadius: 14, padding: 3, flexShrink: 0 }}>
-            {[["fr", "FR"], ["zh", "中文"]].map(([code, nom]) => <button key={code} data-nr={lang === code ? "m-langue-active" : "m-langue"} data-langue={code} onClick={() => setLang(code)} aria-pressed={lang === code} style={{
+          }}>{tx(lang, "Commander", "点餐")}</h1>
+          {/* Toutes les langues sont affichees ; celle en cours est en blanc. « m-langue » designe celles qu'on peut choisir. */}
+          <div data-nr="m-langues" role="group" aria-label={tx(lang, "Langue", "语言")} style={{ display: "flex", background: "rgba(255,255,255,0.20)", borderRadius: 14, padding: 3, flexShrink: 0 }}>
+            {LANGUES.map(([code, nom]) => <button key={code} data-nr={lang === code ? "m-langue-active" : "m-langue"} data-langue={code} onClick={() => setLang(code)} aria-pressed={lang === code} style={{
               border: "none", background: lang === code ? "white" : "transparent", color: lang === code ? ROUGE : "white",
-              borderRadius: 11, padding: "0 6px", minHeight: 36, minWidth: 30, fontSize: 14, fontWeight: 800, cursor: "pointer", fontFamily: "inherit",
+              borderRadius: 11, padding: "0 8px", minHeight: 36, minWidth: 36, fontSize: 14, fontWeight: 800, cursor: "pointer", fontFamily: "inherit",
             }}>{nom}</button>)}
           </div>
         </div>
         {modeComptoir && (
           <div style={{ textAlign: "center", padding: "6px 10px 0" }}>
             <span data-nr="badge-comptoir" style={{ display: "inline-block", background: "#facc15", color: "#1a1a1a", fontSize: 12, fontWeight: 800, padding: "3px 10px", borderRadius: 10 }}>
-              🧾 {lang === "fr" ? "Mode comptoir" : "柜台模式"}
+              🧾 {tx(lang, "Mode comptoir", "柜台模式")}
               {comptoirExpire && <button onClick={() => setConnexionComptoir(true)} data-nr="reconnecter" style={{ marginLeft: 8, border: "none", background: "#b45309", color: "white", borderRadius: 8, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>
-                {lang === "fr" ? "session expirée — se reconnecter" : "登录已过期 — 重新登录"}
+                {tx(lang, "session expirée — se reconnecter", "登录已过期 — 重新登录")}
               </button>}
             </span>
           </div>
@@ -2604,8 +2612,8 @@ function OrderPage() {
           const nb = nbTuile(item);
           const epuise = !!stock[item.id]?.sold_out;
           const avecChoix = onglet === "menus" || !!item.options;
-          const sous = onglet === "menus" ? (lang === "zh" ? item.descZh : item.desc)
-            : (lang === "zh" ? item.name : (item.descZh ? null : item.desc));
+          const sous = onglet === "menus" ? (tx(lang, item.desc, item.descZh))
+            : lang === "en" ? (EN_PLATS[item.name] || null) : (lang === "zh" ? item.name : (item.descZh ? null : item.desc));
           const titre = onglet !== "menus" && lang === "zh" && item.descZh ? item.descZh : item.name;
           const moins = () => (onglet === "menus" ? removeBento(item.id) : item.options ? removeLastOptionItem(item.id) : remove(item.id));
           const rond = { width: 44, height: 44, borderRadius: "50%", fontSize: 24, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer", flexShrink: 0 };
@@ -2627,7 +2635,7 @@ function OrderPage() {
                     boxShadow: enLigne ? OMBRE_ROUGE : "inset 0 -2px 0 rgba(200,80,40,0.14)",
                     fontSize: Math.round(cote * (enLigne ? 0.5 : 0.52)), fontWeight: 900, lineHeight: 1,
                   }}>{enLigne ? item.id : (item.emoji || ICONES[onglet])}</span>
-                  {!enLigne && avecChoix && !epuise && <span style={{ fontSize: pxM(12.5), fontWeight: 800, color: "#b4400f", background: "#fff0e6", borderRadius: 999, padding: "4px 9px", whiteSpace: "nowrap" }}>{lang === "zh" ? "可选" : "au choix"}</span>}
+                  {!enLigne && avecChoix && !epuise && <span style={{ fontSize: pxM(12.5), fontWeight: 800, color: "#b4400f", background: "#fff0e6", borderRadius: 999, padding: "4px 9px", whiteSpace: "nowrap" }}>{tx(lang, "au choix", "可选")}</span>}
                 </span>
                 <span style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1, minWidth: 0 }}>
                   <span data-nr="plat-nom" style={{ fontSize: pxM(19), fontWeight: 800, lineHeight: 1.2, letterSpacing: -0.2 }}>{titre}</span>
@@ -2635,16 +2643,16 @@ function OrderPage() {
                   <span style={{ marginTop: "auto", paddingTop: 6, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
                     <span style={{ fontSize: pxM(20), fontWeight: 800, color: ROUGE, letterSpacing: -0.3 }}>{item.price.toFixed(2)}€</span>
                     {epuise
-                      ? <span style={{ fontSize: pxM(14), fontWeight: 800, color: "#b91c1c" }}>{lang === "zh" ? "售完" : "Épuisé"}</span>
+                      ? <span style={{ fontSize: pxM(14), fontWeight: 800, color: "#b91c1c" }}>{tx(lang, "Épuisé", "售完")}</span>
                       : nb === 0 && <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: "50%", background: DEGRADE, color: "white", boxShadow: OMBRE_ROUGE, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, fontWeight: 700, lineHeight: 1, flexShrink: 0 }}>+</span>}
                   </span>
                 </span>
               </button>
               {nb > 0 && !epuise && (
                 <div data-nr="plat-compteur" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, background: "#fff0ea", borderRadius: 999, padding: 4, margin: "0 10px 10px" }}>
-                  <button data-nr="plat-moins" className="nr-press" aria-label={lang === "zh" ? "减一份" : "Retirer un"} onClick={moins} style={{ ...rond, border: "none", background: "white", color: "#1a1410", boxShadow: "0 2px 6px rgba(90,40,20,0.18)" }}>−</button>
+                  <button data-nr="plat-moins" className="nr-press" aria-label={tx(lang, "Retirer un", "减一份")} onClick={moins} style={{ ...rond, border: "none", background: "white", color: "#1a1410", boxShadow: "0 2px 6px rgba(90,40,20,0.18)" }}>−</button>
                   <span data-nr="plat-nb" className="nr-saut" key={nb} style={{ fontSize: pxM(21), fontWeight: 900, color: ROUGE }}>{nb}</span>
-                  <button data-nr="plat-encore" className="nr-press" aria-label={lang === "zh" ? "加一份" : "Ajouter un"} onClick={() => toucherTuile(item)} style={{ ...rond, border: "none", background: DEGRADE, color: "white", boxShadow: OMBRE_ROUGE }}>+</button>
+                  <button data-nr="plat-encore" className="nr-press" aria-label={tx(lang, "Ajouter un", "加一份")} onClick={() => toucherTuile(item)} style={{ ...rond, border: "none", background: DEGRADE, color: "white", boxShadow: OMBRE_ROUGE }}>+</button>
                 </div>
               )}
             </div>
@@ -2656,21 +2664,21 @@ function OrderPage() {
       {connexionComptoir && (
         <div data-nr="connexion-comptoir" style={{ position: "fixed", inset: 0, zIndex: 400, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div style={{ background: "white", borderRadius: 16, padding: 24, width: "100%", maxWidth: 340 }}>
-            <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 4 }}>🧾 {lang === "fr" ? "Mode comptoir" : "柜台模式"}</div>
+            <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 4 }}>🧾 {tx(lang, "Mode comptoir", "柜台模式")}</div>
             <div style={{ fontSize: 13, color: "#666", marginBottom: 14 }}>
-              {lang === "fr" ? "Réservé au personnel · mot de passe de la cuisine" : "仅限员工 · 输入后厨密码"}
+              {tx(lang, "Réservé au personnel · mot de passe de la cuisine", "仅限员工 · 输入后厨密码")}
             </div>
             <input type="password" value={mdpComptoir} autoFocus data-nr="mdp-comptoir"
               onChange={e => { setMdpComptoir(e.target.value); setMdpComptoirErreur(false); }}
               onKeyDown={e => e.key === "Enter" && validerComptoir()}
               style={{ width: "100%", boxSizing: "border-box", padding: 12, borderRadius: 10, border: `1.5px solid ${mdpComptoirErreur ? "#dc2626" : "#ddd"}`, fontSize: 16, marginBottom: 8 }} />
-            {comptoirExpire && <div data-nr="session-expiree" style={{ color: "#b45309", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{lang === "fr" ? "Session expirée — reconnectez-vous pour commander en mode comptoir" : "登录已过期,请重新登录后再以柜台模式下单"}</div>}
+            {comptoirExpire && <div data-nr="session-expiree" style={{ color: "#b45309", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{tx(lang, "Session expirée — reconnectez-vous pour commander en mode comptoir", "登录已过期,请重新登录后再以柜台模式下单")}</div>}
             {mdpComptoirErreur && <div style={{ color: "#dc2626", fontSize: 13, marginBottom: 8 }}>{mdpComptoirErreur}</div>}
             <button onClick={validerComptoir} style={{ width: "100%", padding: 14, borderRadius: 10, border: "none", background: "#8B0000", color: "white", fontSize: 16, fontWeight: 700, marginBottom: 8 }}>
-              {lang === "fr" ? "Entrer" : "进入"}
+              {tx(lang, "Entrer", "进入")}
             </button>
             <button onClick={() => setConnexionComptoir(false)} style={{ width: "100%", padding: 12, borderRadius: 10, border: "1px solid #ddd", background: "white", color: "#555", fontSize: 14, fontWeight: 600 }}>
-              {lang === "fr" ? "Continuer comme client" : "以顾客身份继续"}
+              {tx(lang, "Continuer comme client", "以顾客身份继续")}
             </button>
           </div>
         </div>
@@ -2698,10 +2706,10 @@ function OrderPage() {
           }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexShrink: 0 }}>
               <div data-nr="m-titre" style={{ flex: 1, minWidth: 0, fontSize: pxM(18), fontWeight: 800, color: "#1a1410", whiteSpace: "nowrap" }}>
-                {lang === "fr" ? "Votre commande" : "您的订单"} <span style={{ color: "#6b6b6b", fontWeight: 600 }}>· {cartCount}</span>
+                {tx(lang, "Votre commande", "您的订单")} <span style={{ color: "#6b6b6b", fontWeight: 600 }}>· {cartCount}</span>
               </div>
-              <button data-nr="m-fermer" aria-label={lang === "fr" ? "Ajouter des plats" : "继续点菜"} onClick={() => setShowConfirm(false)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 10, border: "1.5px solid #cfc7be", background: "white", color: "#3a322c", fontSize: pxM(15), fontWeight: 700, cursor: "pointer" }}>
-                {lang === "fr" ? "+ Ajouter" : "+ 加菜"}
+              <button data-nr="m-fermer" aria-label={tx(lang, "Ajouter des plats", "继续点菜")} onClick={() => setShowConfirm(false)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 10, border: "1.5px solid #cfc7be", background: "white", color: "#3a322c", fontSize: pxM(15), fontWeight: 700, cursor: "pointer" }}>
+                {tx(lang, "+ Ajouter", "+ 加菜")}
               </button>
             </div>
             <div data-nr="confirm-liste" style={{ background: "white", borderRadius: 14, padding: "4px 14px", marginBottom: 12, border: "1px solid #eee", flex: "1 1 auto", minHeight: 80, overflowY: "auto" }}>
@@ -2712,9 +2720,9 @@ function OrderPage() {
                     {l.options && <div style={{ fontSize: pxM(13.5), color: "#5b524b", marginTop: 2, lineHeight: 1.35 }}>{optStr(l.options, lang)}</div>}
                     <div style={{ fontFamily: "'JetBrains Mono', monospace", color: "#8B0000", fontWeight: 700, fontSize: pxM(15), marginTop: 2 }}>{(l.price * l.qty).toFixed(2)}€</div>
                   </div>
-                  <button data-nr="m-moins" aria-label={lang === "fr" ? "Retirer un" : "减一份"} onClick={() => moinsLigne(l)} style={{ width: 44, height: 44, borderRadius: "50%", border: "none", background: "#f3ebe4", color: "#1a1410", fontSize: 24, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer", flexShrink: 0 }}>−</button>
+                  <button data-nr="m-moins" aria-label={tx(lang, "Retirer un", "减一份")} onClick={() => moinsLigne(l)} style={{ width: 44, height: 44, borderRadius: "50%", border: "none", background: "#f3ebe4", color: "#1a1410", fontSize: 24, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer", flexShrink: 0 }}>−</button>
                   <span data-nr="m-qte" style={{ minWidth: 26, textAlign: "center", fontSize: pxM(18), fontWeight: 800 }}>{l.qty}</span>
-                  <button data-nr="m-plus" aria-label={lang === "fr" ? "Ajouter un" : "加一份"} onClick={() => plusLigne(l)} style={{ width: 44, height: 44, borderRadius: "50%", border: "none", background: DEGRADE, boxShadow: OMBRE_ROUGE, color: "white", fontSize: 24, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer", flexShrink: 0 }}>+</button>
+                  <button data-nr="m-plus" aria-label={tx(lang, "Ajouter un", "加一份")} onClick={() => plusLigne(l)} style={{ width: 44, height: 44, borderRadius: "50%", border: "none", background: DEGRADE, boxShadow: OMBRE_ROUGE, color: "white", fontSize: 24, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer", flexShrink: 0 }}>+</button>
                 </div>
               ))}
             </div>
@@ -2723,7 +2731,7 @@ function OrderPage() {
               <span data-nr="m-total" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: pxM(22), fontWeight: 700, color: "#8B0000" }}>{total.toFixed(2)}€</span>
             </div>
             <div style={{ fontSize: pxM(14), fontWeight: 700, color: orderTypeMissing ? "#dc2626" : "#5b524b", marginBottom: 6, flexShrink: 0 }}>
-              {lang === "zh" ? "堂食还是打包？" : "Sur place ou à emporter ?"} <span style={{ color: "#8B0000" }}>*</span>
+              {tx(lang, "Sur place ou à emporter ?", "堂食还是打包？")} <span style={{ color: "#8B0000" }}>*</span>
             </div>
             <div style={{ display: "flex", gap: 8, marginBottom: 12, flexShrink: 0 }}>
               {[{ key: "dine_in", fr: "🍽 Sur place", zh: "🍽 堂食" }, { key: "takeaway", fr: "📦 À emporter", zh: "📦 打包" }].map(opt => (
@@ -2733,7 +2741,7 @@ function OrderPage() {
                   background: orderType === opt.key ? "rgba(139,0,0,0.08)" : "white",
                   color: orderType === opt.key ? "#8B0000" : "#555",
                   fontSize: pxM(18), fontWeight: 800, cursor: "pointer",
-                }}>{lang === "zh" ? opt.zh : opt.fr}</button>
+                }}>{tx(lang, opt.fr, opt.zh)}</button>
               ))}
             </div>
             {submitError && (
@@ -2745,7 +2753,7 @@ function OrderPage() {
               color: submitting ? "#999" : "white",
               fontSize: pxM(18), fontWeight: 700, cursor: submitting ? "default" : "pointer",
             }}>
-              {submitting ? (lang === "fr" ? "Envoi..." : "提交中...") : (lang === "fr" ? "Confirmer la commande" : "确认下单")}
+              {submitting ? (tx(lang, "Envoi...", "提交中...")) : (tx(lang, "Confirmer la commande", "确认下单"))}
             </button>
           </div>
         </div>
@@ -2766,7 +2774,7 @@ function OrderPage() {
               <span aria-hidden="true" style={{ width: 42, height: 42, borderRadius: "50%", background: "rgba(255,255,255,0.14)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21, flexShrink: 0 }}>🛒</span>
               <span style={{ minWidth: 0, display: "block" }}>
                 <span style={{ display: "block", fontSize: pxM(13.5), color: "rgba(255,255,255,0.82)", fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {cartCount} {lang === "fr" ? (cartCount > 1 ? "articles" : "article") : "件"} ▲
+                  {cartCount} {lang === "zh" ? "件" : lang === "en" ? (cartCount > 1 ? "items" : "item") : (cartCount > 1 ? "articles" : "article")} ▲
                 </span>
                 <span data-nr="m-barre-total" style={{ display: "block", fontSize: pxM(22), fontWeight: 800, color: "white", letterSpacing: -0.3 }}>{total.toFixed(2)}€</span>
               </span>
@@ -2775,7 +2783,7 @@ function OrderPage() {
               background: DEGRADE, color: "white", border: "none", flexShrink: 0, fontFamily: "inherit",
               padding: "0 20px", minHeight: 56, borderRadius: 20, fontSize: pxM(17), fontWeight: 800, cursor: "pointer", boxShadow: OMBRE_ROUGE,
             }}>
-              {lang === "fr" ? "Commander" : "下单"} →
+              {tx(lang, "Commander", "下单")} →
             </button>
           </div>
         </div>
@@ -3508,7 +3516,7 @@ function MenuPage() {
   const handleSubmit = async () => {
     if (!form.name || !form.email || !form.phone) return;
     if (allCartItems.length === 0) {
-      setSubmitError(lang === "fr" ? "Veuillez sélectionner vos plats avant de réserver." : "请先选择菜品。");
+      setSubmitError(tx(lang, "Veuillez sélectionner vos plats avant de réserver.", "请先选择菜品。"));
       return;
     }
     setSubmitting(true);
@@ -3543,12 +3551,12 @@ function MenuPage() {
       if (data.success && data.payment_url) {
         window.location.href = data.payment_url;
       } else if (data.error === "payment_unavailable" || (data.success && !data.payment_url)) {
-        setSubmitError(lang === "fr" ? "Paiement indisponible. Réessayez." : "支付服务暂时不可用，请重试。");
+        setSubmitError(tx(lang, "Paiement indisponible. Réessayez.", "支付服务暂时不可用，请重试。"));
       } else {
         setSubmitError(data.error || "Erreur lors de la commande");
       }
     } catch (err) {
-      setSubmitError(lang === "fr" ? "Erreur de connexion. Réessayez." : "网络错误，请重试。");
+      setSubmitError(tx(lang, "Erreur de connexion. Réessayez.", "网络错误，请重试。"));
     } finally {
       setSubmitting(false);
     }
@@ -3564,11 +3572,11 @@ function MenuPage() {
           {bookingCode && (
             <div style={{ margin: "16px 0", padding: "16px 24px", background: "white", borderRadius: 14, border: "2px solid #8B0000", display: "inline-block" }}>
               <div style={{ fontSize: 12, color: "#999", textTransform: "uppercase", letterSpacing: 2, marginBottom: 4 }}>
-                {lang === "fr" ? "Votre numéro" : "您的号码"}
+                {tx(lang, "Votre numéro", "您的号码")}
               </div>
               <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 48, fontWeight: 700, color: "#8B0000" }}>#{bookingCode}</div>
               <div style={{ fontSize: 12, color: "#888", marginTop: 4 }}>
-                {lang === "fr" ? "Présentez ce numéro à votre arrivée" : "到店时出示此号码"}
+                {tx(lang, "Présentez ce numéro à votre arrivée", "到店时出示此号码")}
               </div>
             </div>
           )}
@@ -3609,7 +3617,7 @@ function MenuPage() {
         padding: "32px 20px 28px", textAlign: "center", position: "relative",
       }}>
         <a href="#" style={{ position: "absolute", top: 16, left: 16, color: "rgba(255,255,255,0.8)", textDecoration: "none", fontSize: 14 }}>←</a>
-        <button onClick={() => setLang(lang === "fr" ? "zh" : "fr")} style={{
+        <button onClick={() => setLang(lang !== "zh" ? "zh" : "fr")} style={{
           position: "absolute", top: 16, right: 16,
           background: "rgba(255,255,255,0.15)", border: "none", color: "rgba(255,255,255,0.9)",
           padding: "5px 12px", borderRadius: 16, fontSize: 12, fontWeight: 600, cursor: "pointer",
@@ -3617,7 +3625,7 @@ function MenuPage() {
 
         <div style={{ fontSize: 11, letterSpacing: 4, textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginBottom: 10 }}>{T.tagline}</div>
         <h1 style={{
-          fontFamily: lang === "zh" ? "'Noto Serif SC', serif" : "'Playfair Display', serif",
+          fontFamily: tx(lang, "'Playfair Display', serif", "'Noto Serif SC', serif"),
           fontSize: lang === "zh" ? 38 : 42, fontWeight: 900, color: "white", margin: 0, lineHeight: 1.1,
         }}>{T.title}</h1>
         <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 14, marginTop: 8, fontWeight: 400 }}>{T.subtitle}</p>
@@ -3768,13 +3776,13 @@ function MenuPage() {
               {/* Guests count */}
               <div>
                 <label style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: 1, color: "#999", fontWeight: 600, marginBottom: 4, display: "block" }}>
-                  {lang === "fr" ? "Nombre de personnes" : "用餐人数"}
+                  {tx(lang, "Nombre de personnes", "用餐人数")}
                 </label>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                   <button onClick={() => setGuests(g => Math.max(1, g - 1))} style={{ width: 40, height: 40, borderRadius: 10, border: "1px solid #ddd", background: "white", fontSize: 20, cursor: "pointer", flexShrink: 0 }}>−</button>
                   <span style={{ fontSize: 22, fontWeight: 700, color: "#8B0000", minWidth: 32, textAlign: "center" }}>{guests}</span>
                   <button onClick={() => setGuests(g => Math.min(20, g + 1))} style={{ width: 40, height: 40, borderRadius: 10, border: "1px solid #ddd", background: "white", fontSize: 20, cursor: "pointer", flexShrink: 0 }}>+</button>
-                  <span style={{ fontSize: 13, color: "#999" }}>{lang === "fr" ? "pers." : "人"}</span>
+                  <span style={{ fontSize: 13, color: "#999" }}>{tx(lang, "pers.", "人")}</span>
                 </div>
               </div>
 
@@ -3784,7 +3792,7 @@ function MenuPage() {
 
               {allCartItems.length === 0 && (
                 <div style={{ background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 10, padding: "10px 14px", color: "#9a3412", fontSize: 13 }}>
-                  {lang === "fr" ? "⚠️ Veuillez sélectionner vos plats avant de réserver." : "⚠️ 请先选择菜品再预订。"}
+                  {tx(lang, "⚠️ Veuillez sélectionner vos plats avant de réserver.", "⚠️ 请先选择菜品再预订。")}
                 </div>
               )}
 
@@ -3799,7 +3807,7 @@ function MenuPage() {
                   opacity: submitting ? 0.7 : 1, width: "100%",
                 }}>
                 {submitting
-                  ? (lang === "fr" ? "Envoi en cours..." : "提交中...")
+                  ? (tx(lang, "Envoi en cours...", "提交中..."))
                   : `💳 Payer ${total.toFixed(2)} € et réserver`
                 }
               </button>
@@ -3817,7 +3825,7 @@ function MenuPage() {
         }}>
           <div style={{ maxWidth: 520, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
-              <div style={{ fontSize: 12, color: "#999" }}>{cartCount} {lang === "fr" ? "article(s)" : "件"}</div>
+              <div style={{ fontSize: 12, color: "#999" }}>{cartCount} {tx(lang, "article(s)", "件")}</div>
               <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 20, fontWeight: 700, color: "#8B0000" }}>{total.toFixed(2)}€</div>
             </div>
             <button onClick={() => setShowForm(true)} style={{
@@ -3831,7 +3839,7 @@ function MenuPage() {
       )}
 
       <div style={{ textAlign: "center", padding: "20px", fontSize: 11, color: "#ccc" }}>
-        <a href="#" style={{ color: "#ccc", textDecoration: "none" }}>← {lang === "fr" ? "Accueil" : "首页"}</a>
+        <a href="#" style={{ color: "#ccc", textDecoration: "none" }}>← {tx(lang, "Accueil", "首页")}</a>
         <span style={{ margin: "0 6px" }}>·</span>
         <a href="#admin" style={{ color: "#ddd", textDecoration: "none" }}>Gestion</a>
       </div>
@@ -3881,7 +3889,7 @@ function PaymentSuccessPage({ orderId }) {
           <>
             <div style={{ fontSize: 48, marginBottom: 16 }}>⏳</div>
             <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: "#8B0000" }}>
-              {lang === "fr" ? "Vérification du paiement..." : "正在验证支付..."}
+              {tx(lang, "Vérification du paiement...", "正在验证支付...")}
             </h2>
           </>
         )}
@@ -3889,16 +3897,16 @@ function PaymentSuccessPage({ orderId }) {
           <>
             <div style={{ fontSize: 64, marginBottom: 16 }}>✅</div>
             <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, color: "#8B0000", marginBottom: 8 }}>
-              {lang === "fr" ? "Paiement confirmé !" : "支付成功！"}
+              {tx(lang, "Paiement confirmé !", "支付成功！")}
             </h2>
             {orderNumber && (
               <div style={{ margin: "20px 0", padding: "20px 32px", background: "white", borderRadius: 16, border: "3px solid #8B0000", display: "inline-block" }}>
                 <div style={{ fontSize: 12, color: "#999", textTransform: "uppercase", letterSpacing: 2, marginBottom: 6 }}>
-                  {lang === "fr" ? "Votre numéro" : "您的取餐号"}
+                  {tx(lang, "Votre numéro", "您的取餐号")}
                 </div>
                 <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 56, fontWeight: 700, color: "#8B0000" }}>{orderNumber}</div>
                 <div style={{ fontSize: 13, color: "#888", marginTop: 6 }}>
-                  {lang === "fr" ? "Nous préparons votre commande" : "我们正在准备您的餐食"}
+                  {tx(lang, "Nous préparons votre commande", "我们正在准备您的餐食")}
                 </div>
               </div>
             )}
@@ -3913,7 +3921,7 @@ function PaymentSuccessPage({ orderId }) {
                 </a>
               )}
               <a href="#order" style={{ display: "inline-block", padding: "12px 28px", borderRadius: 10, border: "1px solid #ddd", background: "white", color: "#666", fontSize: 14, fontWeight: 600, textDecoration: "none" }}>
-                {lang === "fr" ? "Nouvelle commande" : "再来一单"}
+                {tx(lang, "Nouvelle commande", "再来一单")}
               </a>
             </div>
           </>
@@ -3922,13 +3930,13 @@ function PaymentSuccessPage({ orderId }) {
           <>
             <div style={{ fontSize: 64, marginBottom: 16 }}>❌</div>
             <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: "#8B0000", marginBottom: 12 }}>
-              {lang === "fr" ? "Paiement non confirmé" : "支付未确认"}
+              {tx(lang, "Paiement non confirmé", "支付未确认")}
             </h2>
             <p style={{ color: "#666", fontSize: 14, marginBottom: 20 }}>
-              {lang === "fr" ? "Votre paiement n'a pas pu être vérifié. Veuillez réessayer ou contacter le personnel." : "支付未能验证，请重试或联系工作人员。"}
+              {tx(lang, "Votre paiement n'a pas pu être vérifié. Veuillez réessayer ou contacter le personnel.", "支付未能验证，请重试或联系工作人员。")}
             </p>
             <a href="#order" style={{ display: "inline-block", padding: "12px 28px", borderRadius: 10, background: "#8B0000", color: "white", fontSize: 14, fontWeight: 600, textDecoration: "none" }}>
-              {lang === "fr" ? "Retour à la commande" : "返回点餐"}
+              {tx(lang, "Retour à la commande", "返回点餐")}
             </a>
           </>
         )}
@@ -4061,7 +4069,7 @@ function PaymentMethodPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.error) {
         // Jamais la page « en attente » / « payez au retrait » si le serveur a refuse.
-        setError((lang === "fr" ? "Le paiement n'a pas pu être enregistré. Rafraîchissez la page puis réessayez." : "付款未能登记。请刷新页面后重试。")
+        setError((tx(lang, "Le paiement n'a pas pu être enregistré. Rafraîchissez la page puis réessayez.", "付款未能登记。请刷新页面后重试。"))
           + (data.error ? ` (${data.error})` : ""));
         setLoading(false);
         setSelected(null);
@@ -4077,13 +4085,13 @@ function PaymentMethodPage() {
         if (url) {
           window.location.href = url;
         } else {
-          setError(lang === "fr" ? "URL de paiement introuvable" : "支付链接不可用");
+          setError(tx(lang, "URL de paiement introuvable", "支付链接不可用"));
           setLoading(false);
           setSelected(null);
         }
       }
     } catch {
-      setError(lang === "fr" ? "Erreur de connexion" : "网络错误");
+      setError(tx(lang, "Erreur de connexion", "网络错误"));
       setLoading(false);
       setSelected(null);
     }
@@ -4123,13 +4131,13 @@ function PaymentMethodPage() {
     <div style={{ minHeight: "100vh", background: "#faf8f5", fontFamily: "'Inter', -apple-system, sans-serif" }}>
       <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
       <div style={{ background: "linear-gradient(135deg, #8B0000 0%, #5c0000 100%)", padding: "16px 20px", textAlign: "center", position: "relative" }}>
-        <button onClick={() => setLang(lang === "fr" ? "zh" : "fr")} style={{
+        <button onClick={() => setLang(lang !== "zh" ? "zh" : "fr")} style={{
           position: "absolute", top: 14, right: 16,
           background: "rgba(255,255,255,0.15)", border: "none", color: "rgba(255,255,255,0.9)",
           padding: "4px 10px", borderRadius: 12, fontSize: 11, fontWeight: 600, cursor: "pointer",
-        }}>{lang === "fr" ? "中文" : "Français"}</button>
+        }}>{tx(lang, "中文", "Français")}</button>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 900, color: "white", margin: 0 }}>
-          {lang === "fr" ? "Choisissez votre paiement" : "请选择支付方式"}
+          {tx(lang, "Choisissez votre paiement", "请选择支付方式")}
         </h1>
       </div>
 
@@ -4160,16 +4168,16 @@ function PaymentMethodPage() {
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <span style={{ fontWeight: 700, fontSize: 16, color: selected === opt.id ? "#8B0000" : "#333" }}>
-                    {lang === "zh" ? opt.zh : opt.fr}
+                    {tx(lang, opt.fr, opt.zh)}
                   </span>
                   {opt.recommended && (
                     <span style={{ background: "#fbbf24", color: "#1f2937", fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 8 }}>
-                      ⭐ {lang === "zh" ? "推荐" : "Recommandé"}
+                      ⭐ {tx(lang, "Recommandé", "推荐")}
                     </span>
                   )}
                 </div>
                 <div style={{ fontSize: 13, color: "#888", marginTop: 3 }}>
-                  {lang === "zh" ? opt.sub_zh : opt.sub_fr}
+                  {tx(lang, opt.sub_fr, opt.sub_zh)}
                 </div>
               </div>
               {loading && selected === opt.id && (
@@ -4216,7 +4224,7 @@ function PendingCounterPayment() {
         {orderNumber && (
           <div style={{ textAlign: "center", marginBottom: 24, padding: "16px 32px", background: "white", borderRadius: 16, border: "3px solid #8B0000" }}>
             <div style={{ fontSize: 11, color: "#999", textTransform: "uppercase", letterSpacing: 2, marginBottom: 6 }}>
-              {lang === "fr" ? "Votre numéro" : "您的取餐号"}
+              {tx(lang, "Votre numéro", "您的取餐号")}
             </div>
             <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 56, fontWeight: 700, color: "#8B0000" }}>
               {orderNumber}
@@ -4234,10 +4242,10 @@ function PendingCounterPayment() {
         }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>💳</div>
           <p style={{ margin: "0 0 8px 0", fontWeight: 700, fontSize: 22, color: "#92400e" }}>
-            {lang === "fr" ? "Veuillez payer au comptoir" : "请到前台刷卡"}
+            {tx(lang, "Veuillez payer au comptoir", "请到前台刷卡")}
           </p>
           <p style={{ margin: 0, fontSize: 16, color: "#78350f" }}>
-            {lang === "fr" ? "请到前台刷卡" : "Veuillez payer au comptoir"}
+            {tx(lang, "请到前台刷卡", "Veuillez payer au comptoir")}
           </p>
         </div>
 
@@ -4267,11 +4275,9 @@ function PendingCounterPayment() {
         )}
 
         <p style={{ textAlign: "center", color: "#999", fontSize: 13 }}>
-          {lang === "fr"
-            ? "Votre commande sera préparée après paiement"
-            : "付款后开始制作"}
+          {tx(lang, "Votre commande sera préparée après paiement", "付款后开始制作")}
           <br />
-          {lang === "fr" ? "付款后开始制作" : "Votre commande sera préparée après paiement"}
+          {lang === "zh" ? "Votre commande sera préparée après paiement" : "付款后开始制作"}
         </p>
 
         <a href="#order" style={{
@@ -4279,7 +4285,7 @@ function PendingCounterPayment() {
           padding: "14px 24px", fontSize: 16, fontWeight: 500,
           background: "#7a1c1c", color: "white", borderRadius: 8, textDecoration: "none",
         }}>
-          🍽 {lang === "fr" ? "Continuer · 继续点餐" : "继续点餐 · Continuer"}
+          🍽 {tx(lang, "Continuer · 继续点餐", "继续点餐 · Continuer")}
         </a>
       </div>
     </div>
@@ -4343,22 +4349,22 @@ function WaitingForPaymentPage() {
           <>
             <div style={{ fontSize: 56, marginBottom: 16 }}>💳</div>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, color: "#8B0000", marginBottom: 12 }}>
-              {lang === "fr" ? "Veuillez payer au comptoir" : "请到柜台贴卡"}
+              {tx(lang, "Veuillez payer au comptoir", "请到柜台贴卡")}
             </h1>
             <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 42, fontWeight: 700, color: "#8B0000", marginBottom: 12 }}>
               {amount.toFixed(2)}€
             </div>
             <p style={{ color: "#666", marginBottom: 4 }}>
-              {lang === "fr" ? "SumUp TPE a affiché le montant" : "SumUp TPE 已弹出金额"}
+              {tx(lang, "SumUp TPE a affiché le montant", "SumUp TPE 已弹出金额")}
             </p>
             {orderNumber && (
               <p style={{ color: "#888", fontSize: 13, marginBottom: 20 }}>
-                {lang === "fr" ? `Commande : #${orderNumber}` : `订单号: #${orderNumber}`}
+                {lang === "en" ? `Order: #${orderNumber}` : lang !== "zh" ? `Commande : #${orderNumber}` : `订单号: #${orderNumber}`}
               </p>
             )}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, color: "#aaa", fontSize: 15, marginBottom: 32 }}>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#8B0000", animation: "nr-pulse 1.5s ease-in-out infinite" }} />
-              {lang === "fr" ? "En attente de confirmation..." : "等待确认..."}
+              {tx(lang, "En attente de confirmation...", "等待确认...")}
             </div>
 
             {DEMO_MODE && (
@@ -4371,7 +4377,7 @@ function WaitingForPaymentPage() {
                   color: "#1f2937", fontSize: 17, fontWeight: 700, cursor: mockTriggering ? "default" : "pointer",
                 }}
               >
-                {mockTriggering ? "..." : (lang === "fr" ? "🎬 Demo: Simuler paiement réussi" : "🎬 Demo: 模拟支付成功")}
+                {mockTriggering ? "..." : (tx(lang, "🎬 Demo: Simuler paiement réussi", "🎬 Demo: 模拟支付成功"))}
               </button>
             )}
 
@@ -4379,7 +4385,7 @@ function WaitingForPaymentPage() {
               onClick={() => { window.location.hash = `payment-method?order_id=${orderId}&amount=${amount}`; }}
               style={{ marginTop: 12, width: "100%", padding: 14, borderRadius: 12, border: "1.5px solid #ddd", background: "white", color: "#666", fontSize: 15, fontWeight: 600, cursor: "pointer" }}
             >
-              {lang === "fr" ? "Changer de méthode" : "换支付方式"}
+              {tx(lang, "Changer de méthode", "换支付方式")}
             </button>
           </>
         )}
@@ -4388,9 +4394,9 @@ function WaitingForPaymentPage() {
           <>
             <div style={{ fontSize: 64, marginBottom: 16 }}>✅</div>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, color: "#16a34a", marginBottom: 12 }}>
-              {lang === "fr" ? "Paiement réussi !" : "支付成功！"}
+              {tx(lang, "Paiement réussi !", "支付成功！")}
             </h1>
-            <p style={{ color: "#666" }}>{lang === "fr" ? "Redirection en cours..." : "正在跳转..."}</p>
+            <p style={{ color: "#666" }}>{tx(lang, "Redirection en cours...", "正在跳转...")}</p>
           </>
         )}
 
@@ -4398,13 +4404,13 @@ function WaitingForPaymentPage() {
           <>
             <div style={{ fontSize: 64, marginBottom: 16 }}>❌</div>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: "#dc2626", marginBottom: 16 }}>
-              {lang === "fr" ? "Échec du paiement" : "支付失败"}
+              {tx(lang, "Échec du paiement", "支付失败")}
             </h1>
             <button
               onClick={() => { window.location.hash = `payment-method?order_id=${orderId}&amount=${amount}`; }}
               style={{ width: "100%", padding: 16, borderRadius: 12, border: "none", background: "#8B0000", color: "white", fontSize: 16, fontWeight: 700, cursor: "pointer" }}
             >
-              {lang === "fr" ? "Changer de méthode" : "换支付方式"}
+              {tx(lang, "Changer de méthode", "换支付方式")}
             </button>
           </>
         )}
@@ -4437,16 +4443,16 @@ function OrderSuccessPage() {
         <div style={{ textAlign: "center", marginBottom: 28 }}>
           <div style={{ fontSize: 64, marginBottom: 12 }}>✅</div>
           <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, color: "#8B0000", marginBottom: 12 }}>
-            {lang === "fr" ? "Commande confirmée !" : "下单成功！"}
+            {tx(lang, "Commande confirmée !", "下单成功！")}
           </h1>
           {isPaid && (
             <div style={{ display: "inline-block", background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 10, padding: "8px 16px", color: "#15803d", fontSize: 14, fontWeight: 600 }}>
-              🟢 {lang === "fr" ? "Paiement confirmé" : "已付款"}
+              🟢 {tx(lang, "Paiement confirmé", "已付款")}
             </div>
           )}
           {isCash && (
             <div style={{ display: "inline-block", background: "#fefce8", border: "1px solid #fde047", borderRadius: 10, padding: "8px 16px", color: "#854d0e", fontSize: 14, fontWeight: 600 }}>
-              💵 {lang === "fr" ? "À payer lors du retrait" : "取餐时付款"}
+              💵 {tx(lang, "À payer lors du retrait", "取餐时付款")}
             </div>
           )}
         </div>
@@ -4454,14 +4460,14 @@ function OrderSuccessPage() {
         {orderNumber && (
           <div style={{ textAlign: "center", marginBottom: 24, padding: "20px 32px", background: "white", borderRadius: 16, border: "3px solid #8B0000" }}>
             <div style={{ fontSize: 11, color: "#999", textTransform: "uppercase", letterSpacing: 2, marginBottom: 6 }}>
-              {lang === "fr" ? "Votre numéro" : "您的取餐号"}
+              {tx(lang, "Votre numéro", "您的取餐号")}
             </div>
             <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 56, fontWeight: 700, color: "#8B0000" }}>
               {orderNumber}
             </div>
             {isCash && (
               <div style={{ marginTop: 10, fontSize: 13, color: "#854d0e", fontWeight: 600 }}>
-                {lang === "fr" ? "Présentez ce numéro au comptoir pour payer" : "到柜台出示此号并付款"}
+                {tx(lang, "Présentez ce numéro au comptoir pour payer", "到柜台出示此号并付款")}
               </div>
             )}
           </div>
@@ -4492,7 +4498,7 @@ function OrderSuccessPage() {
           display: "block", textAlign: "center", padding: "14px 28px", borderRadius: 12,
           background: "#8B0000", color: "white", fontSize: 15, fontWeight: 600, textDecoration: "none",
         }}>
-          ← {lang === "fr" ? "Retour à l'accueil" : "返回首页"}
+          ← {tx(lang, "Retour à l'accueil", "返回首页")}
         </a>
       </div>
     </div>

@@ -120,6 +120,20 @@ function useSuivi(jeton) {
 }
 
 const T = {
+  en: {
+    numero: "Your number", presentez: "Show this number at the till", montant: "Amount",
+    payer: "Pay at the counter", enCours: "Being prepared…", pret: "YOUR ORDER IS READY!",
+    toucher: "Tap the screen to stop the alert", retire: "Order complete — enjoy your meal!",
+    ecran: "The screen stays on until your order is ready",
+    prevenir: "🔔 Notify me when it is ready", pushOk: "🔔 You will be notified on this phone",
+    pushRefuse: "Notifications refused — this page will alert you if it stays open",
+    pushIndispo: "Notifications are not available in this browser", mailTitre: "📧 Get an email when it is ready",
+    mailNote: "Used only for this message, deleted within 24 hours.", mailBouton: "OK",
+    mailOk: "📧 An email will be sent to you when it is ready", mailErreur: "Invalid address",
+    introuvable: "Order not found", reseau: "Connection lost — retrying automatically",
+    suivez: "Track your order", scannez: "Scan with your phone to be notified",
+    nouvelle: "New order", lang: "中文",
+  },
   fr: {
     numero: "Votre numéro", presentez: "Présentez ce numéro à la caisse", montant: "Montant",
     payer: "Paiement au comptoir", enCours: "En préparation…", pret: "VOTRE COMMANDE EST PRÊTE !",
@@ -225,7 +239,7 @@ function FormulaireEmail({ jeton, L }) {
 export function SuiviPage() {
   const jeton = params().get("t") || "";
   const [lang, setLang] = useState(langueInitiale);
-  const L = T[lang];
+  const L = T[lang] || T.fr;
   const [suivi, erreur] = useSuivi(jeton);
   const [acquitte, setAcquitte] = useState(false);   // le client a touché l'écran
   const dejaSonne = useRef(false);
@@ -266,7 +280,7 @@ export function SuiviPage() {
       <style>{CSS}</style>
       <div style={{ background: "linear-gradient(135deg, #8B0000 0%, #5c0000 100%)", padding: "14px 20px", textAlign: "center", position: "relative" }}>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 900, color: "white", margin: 0 }}>Neige Rouge</h1>
-        <button onClick={() => setLang(lang === "fr" ? "zh" : "fr")} style={{ position: "absolute", top: 12, right: 12, background: "rgba(255,255,255,0.15)", border: "none", color: "white", padding: "4px 10px", borderRadius: 12, fontSize: 11, fontWeight: 600 }}>{L.lang}</button>
+        <button onClick={() => setLang(lang !== "zh" ? "zh" : "fr")} style={{ position: "absolute", top: 12, right: 12, background: "rgba(255,255,255,0.15)", border: "none", color: "white", padding: "4px 10px", borderRadius: 12, fontSize: 11, fontWeight: 600 }}>{L.lang}</button>
       </div>
       <div style={{ maxWidth: 420, margin: "0 auto", padding: "24px 16px 60px" }}>
         {!suivi && erreur && <div data-nr="erreur" style={{ ...carte, textAlign: "center", color: "#991b1b" }}>{erreur === "reseau" ? L.reseau : L.introuvable}</div>}
@@ -301,7 +315,7 @@ export function SuiviPage() {
 export function ComptoirPage() {
   const jeton = params().get("t") || "";
   const [lang, setLang] = useState(langueInitiale);
-  const L = T[lang];
+  const L = T[lang] || T.fr;
   const [suivi, erreur] = useSuivi(jeton);
   const [qr, setQr] = useState("");
   const url = `${window.location.origin}${window.location.pathname}#suivi?t=${encodeURIComponent(jeton)}`;
@@ -313,7 +327,7 @@ export function ComptoirPage() {
     <div style={{ ...base, background: "#faf8f5" }}>
       <div style={{ background: "linear-gradient(135deg, #8B0000 0%, #5c0000 100%)", padding: "14px 20px", textAlign: "center", position: "relative" }}>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 900, color: "white", margin: 0 }}>Neige Rouge · Comptoir</h1>
-        <button onClick={() => setLang(lang === "fr" ? "zh" : "fr")} style={{ position: "absolute", top: 12, right: 12, background: "rgba(255,255,255,0.15)", border: "none", color: "white", padding: "4px 10px", borderRadius: 12, fontSize: 11, fontWeight: 600 }}>{L.lang}</button>
+        <button onClick={() => setLang(lang !== "zh" ? "zh" : "fr")} style={{ position: "absolute", top: 12, right: 12, background: "rgba(255,255,255,0.15)", border: "none", color: "white", padding: "4px 10px", borderRadius: 12, fontSize: 11, fontWeight: 600 }}>{L.lang}</button>
       </div>
       <div style={{ maxWidth: 460, margin: "0 auto", padding: "20px 16px 40px", textAlign: "center" }}>
         {!suivi && erreur && <div data-nr="erreur" style={{ ...carte, color: "#991b1b" }}>{L.introuvable}</div>}
