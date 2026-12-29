@@ -1,5 +1,6 @@
 import { tx } from "../i18n.js";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ASSISTANT_URL, ASSISTANT_VOIX } from "./assistantConfig";
 import { suggerer } from "./suggestions";
 
@@ -61,7 +62,7 @@ const TX = {
 };
 
 // etroit = telephone : invite courte, pour qu'elle ne soit pas coupee dans un champ de ~200 px.
-export default function BarreAssistant({ lang, px, onLignes, etroit = false, focus = false, plats = null, epuise = null }) {
+export default function BarreAssistant({ lang, px, onLignes, etroit = false, focus = false, plats = null, epuise = null, onFermer = null, maxSug = 6 }) {
   const T = TX[lang] || TX.fr;
   const [texte, setTexte] = useState("");
   const [ecoute, setEcoute] = useState(false);
@@ -248,7 +249,7 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
 
   const h = Math.max(52, px(52));
   // Suggestions pendant la saisie : toute la carte, filtree par le dernier morceau tape. Tab (ou un appui) complete le nom.
-  const sug = plats && !attente && !ecoute && !transcrit ? suggerer(texte, plats) : null;
+  const sug = plats && !attente && !ecoute && !transcrit ? suggerer(texte, plats, maxSug) : null;
   const propositions = sug ? sug.liste : [];
   const rang = Math.min(choix, Math.max(0, propositions.length - 1));
   const completer = (p) => {
@@ -268,6 +269,10 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
   return (
     <div data-nr="assistant" style={{ padding: "12px 16px 0", flexShrink: 0 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+        {onFermer && (
+          <button data-nr="assistant-fermer" onClick={onFermer} aria-label={tx(lang, "Fermer", "关闭")}
+            style={{ width: h, minHeight: h, flexShrink: 0, borderRadius: 999, border: "none", background: "#efe7df", color: "#3a2a22", fontSize: 22, lineHeight: 1, cursor: "pointer", fontFamily: "inherit" }}>×</button>
+        )}
         {ASSISTANT_VOIX && (ENREG || Reco) && (
           <button data-nr="assistant-micro" onClick={micro} disabled={attente} aria-label="micro"
             className={ecoute ? "nr-pouls" : undefined}
@@ -278,9 +283,9 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
         <input data-nr="assistant-texte" ref={champ} autoFocus={focus} value={texte} onChange={e => { setTexte(e.target.value); setChoix(0); }} maxLength={400}
           onKeyDown={touche} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
           placeholder={ecoute ? (ENREG ? T.parlez : T.ecoute) : transcrit ? T.transcrit : etroit ? (ASSISTANT_VOIX ? (tx(lang, "Dictez…", "说或输入…")) : T.saisie) : (ASSISTANT_VOIX ? T.invite : T.saisie)}
-          style={{ flex: 1, minWidth: 0, minHeight: h, borderRadius: etroit ? h / 2 : 12, border: etroit ? "none" : "2px solid #c9bfb6", boxShadow: etroit ? "inset 0 0 0 1.5px #ecdcd0, 0 3px 10px rgba(120,40,20,0.10)" : "none", padding: etroit ? "0 18px" : "0 14px", fontSize: px(19), fontFamily: "inherit", background: "#fff", color: "#1c1c1c" }} />
+          style={{ flex: 1, minWidth: 0, minHeight: h, borderRadius: etroit ? h / 2 : 12, border: etroit ? "none" : "2px solid #c9bfb6", boxShadow: etroit ? "inset 0 0 0 1.5px #d9cdc3" : "none", outlineColor: "#3a2a22", padding: etroit ? "0 16px" : "0 14px", fontSize: px(19), fontFamily: "inherit", background: "#fff", color: "#1c1c1c" }} />
         <button data-nr="assistant-envoyer" onClick={() => envoyer()} disabled={attente || !texte.trim()}
-          style={{ minHeight: h, padding: "0 18px", borderRadius: etroit ? h / 2 : 12, border: "none", background: attente || !texte.trim() ? (etroit ? "#d8cfc8" : "#bbb") : (etroit ? "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)" : "#8B0000"), color: "#fff", fontSize: px(18), fontWeight: 700, fontFamily: "inherit", cursor: "pointer", flexShrink: 0 }}>
+          style={{ minHeight: h, padding: "0 18px", borderRadius: etroit ? h / 2 : 12, border: "none", background: attente || !texte.trim() ? (etroit ? "#d8cfc8" : "#bbb") : (etroit ? "#3a2a22" : "#8B0000"), color: "#fff", fontSize: px(18), fontWeight: 700, fontFamily: "inherit", cursor: "pointer", flexShrink: 0 }}>
           {transcrit ? T.transcrit : attente ? T.cherche : T.ajouter}
         </button>
       </div>
@@ -291,11 +296,11 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
             return (
               <button key={p.id} data-nr="assistant-suggestion" data-id={p.id} role="option" aria-selected={i === rang} disabled={vide}
                 onMouseDown={e => e.preventDefault()} onClick={() => completer(p)}
-                style={{ display: "flex", width: "100%", alignItems: "center", gap: 10, padding: "9px 14px", border: "none", borderTop: i ? "1px solid #f3e9e1" : "none", textAlign: "left", cursor: vide ? "default" : "pointer", fontFamily: "inherit", fontSize: px(17), lineHeight: 1.25, color: vide ? "#b5aca5" : "#2a1d17", background: i === rang ? "#fdeeea" : "#fff" }}>
+                style={{ display: "flex", width: "100%", alignItems: "center", gap: 10, padding: "9px 14px", border: "none", borderTop: i ? "1px solid #f3e9e1" : "none", textAlign: "left", cursor: vide ? "default" : "pointer", fontFamily: "inherit", fontSize: px(17), lineHeight: 1.25, color: vide ? "#b5aca5" : "#2a1d17", background: i === rang ? "#f4eee8" : "#fff" }}>
                 <span style={{ flex: 1, minWidth: 0, fontWeight: i === rang ? 700 : 500 }}>
                   {sug.qte > 1 ? `${sug.qte} × ` : ""}{p.name}{lang === "zh" && p.zh && !p.menu ? <span style={{ color: "#8a7d74", fontWeight: 400 }}> · {p.zh}</span> : null}
                 </span>
-                {vide ? <span style={{ fontSize: px(14) }}>{T.epuise}</span> : <span style={{ color: "#c8102e", fontWeight: 700, whiteSpace: "nowrap" }}>{p.price.toFixed(2)}€</span>}
+                {vide ? <span style={{ fontSize: px(14) }}>{T.epuise}</span> : <span style={{ color: "#5a4a40", fontWeight: 700, whiteSpace: "nowrap" }}>{p.price.toFixed(2)}€</span>}
                 {i === rang && !vide && !etroitTactile && <span style={{ fontSize: 11, color: "#8a7d74", border: "1px solid #d9cfc7", borderRadius: 5, padding: "1px 5px" }}>Tab</span>}
               </button>
             );
@@ -317,23 +322,36 @@ export default function BarreAssistant({ lang, px, onLignes, etroit = false, foc
   );
 }
 
-// Assistant flottant : un petit carre dans un coin, qui ne prend aucune place dans la page.
-// Un appui ouvre un panneau de saisie au-dessus de lui ; un second appui (ou ×) le referme.
-// `style` place le carre (fixe sur telephone, absolu dans la colonne de la carte au comptoir).
-export function AssistantFlottant({ lang, px, onLignes, style, largeur = 400, plats = null, epuise = null }) {
+// Assistant flottant : un petit bouton neutre dans un coin, qui ne prend aucune place dans la page.
+// Deux facons d'ouvrir la saisie :
+//  - comptoir (pas de `fente`) : un panneau au-dessus du bouton ; un second appui (×) le referme ;
+//  - telephone (`fente` = un element de l'en-tete fixe) : la saisie s'ancre SOUS LES ONGLETS. L'en-tete grandit et pousse
+//    la carte : rien n'est recouvert, et le clavier du telephone ne deplace pas la saisie au milieu de l'ecran.
+//    Le bouton flottant disparait tant qu'elle est ouverte ; on referme avec le × de la rangee.
+export function AssistantFlottant({ lang, px, onLignes, style, largeur = 400, plats = null, epuise = null, fente }) {
   const [ouvert, setOuvert] = useState(false);
+  const ancre = fente !== undefined;
   return (
     <div data-nr="assistant-flottant" style={{ zIndex: 110, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8, pointerEvents: "none", ...style }}>
-      {ouvert && (
+      {ouvert && ancre && fente && createPortal(
+        <div data-nr="assistant-panneau" data-ancre="1" style={{ background: "#fbf6f1", borderTop: "1px solid #ecdcd0", paddingBottom: 10 }}>
+          <div style={{ maxWidth: 520, margin: "0 auto" }}>
+            <BarreAssistant etroit focus lang={lang} px={px} onLignes={onLignes} plats={plats} epuise={epuise} onFermer={() => setOuvert(false)} maxSug={4} />
+          </div>
+        </div>, fente)}
+      {ouvert && !ancre && (
         <div data-nr="assistant-panneau" style={{ pointerEvents: "auto", width: `min(calc(100vw - 24px), ${largeur}px)`, background: "#fffaf5", borderRadius: 18, boxShadow: "0 12px 32px rgba(60,20,10,0.30)", paddingBottom: 12 }}>
           <BarreAssistant etroit focus lang={lang} px={px} onLignes={onLignes} plats={plats} epuise={epuise} />
         </div>
       )}
-      <button data-nr="assistant-bouton" onClick={() => setOuvert(o => !o)} className="nr-press"
-        aria-expanded={ouvert} aria-label={tx(lang, "Assistant : taper la commande", "打字点餐助手")}
-        style={{ pointerEvents: "auto", minWidth: 46, height: 46, padding: ouvert ? 0 : "0 12px", whiteSpace: "nowrap", borderRadius: 13, border: "none", cursor: "pointer", color: "#fff", fontFamily: "inherit", fontSize: ouvert ? 24 : 15, fontWeight: 800, lineHeight: 1, letterSpacing: 0.5, background: ouvert ? "#3a2a22" : "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)", boxShadow: "0 6px 16px rgba(200,16,46,0.35)" }}>
-        {ouvert ? "×" : tx(lang, "Assistant", "助手")}
-      </button>
+      {!(ancre && ouvert) && (
+        <button data-nr="assistant-bouton" onClick={() => setOuvert(o => !o)} className="nr-press"
+          aria-expanded={ouvert} aria-label={tx(lang, "Assistant : taper la commande", "打字点餐助手")}
+          style={{ pointerEvents: "auto", minWidth: 46, height: 46, padding: ouvert ? 0 : "0 13px", whiteSpace: "nowrap", borderRadius: 23, cursor: "pointer", fontFamily: "inherit", fontSize: ouvert ? 24 : 15, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+            color: ouvert ? "#fff" : "#3a2a22", background: ouvert ? "#3a2a22" : "#ffffff", border: ouvert ? "none" : "1.5px solid #d9cdc3", boxShadow: "0 3px 0 rgba(60,30,15,0.12)" }}>
+          {ouvert ? "×" : tx(lang, "Assistant", "助手")}
+        </button>
+      )}
     </div>
   );
 }

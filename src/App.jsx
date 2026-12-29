@@ -2175,12 +2175,16 @@ function OrderPage() {
   const refTete = useRef(null);
   const refOnglets = useRef(null);
   const [hautTete, setHautTete] = useState(0);
+  const [fenteAssistant, setFenteAssistant] = useState(null);   // emplacement de la saisie de l'assistant, sous les onglets
   useEffect(() => {
     if (grand) return undefined;
     const mesurer = () => { if (refTete.current) setHautTete(refTete.current.getBoundingClientRect().height); };
     mesurer();
     window.addEventListener("resize", mesurer);
-    return () => window.removeEventListener("resize", mesurer);
+    // l'en-tete grandit quand la saisie de l'assistant s'y ouvre (suggestions, reponse) : la carte doit suivre
+    const obs = typeof ResizeObserver !== "undefined" && refTete.current ? new ResizeObserver(mesurer) : null;
+    if (obs) obs.observe(refTete.current);
+    return () => { window.removeEventListener("resize", mesurer); if (obs) obs.disconnect(); };
   }, [grand, taille, lang, modeComptoir]);
   useEffect(() => {      // l'onglet choisi reste visible dans la rangee
     const r = refOnglets.current, o = r && r.querySelector(`[data-onglet="${onglet}"]`);
@@ -2594,13 +2598,15 @@ function OrderPage() {
             }}><span aria-hidden="true" style={{ fontSize: pxM(19) }}>{ICONES[cle]}</span>{T.sections[cle]}</button>
           ))}
         </div>
+        {/* la saisie de l'assistant s'ouvre ici, sous les onglets (voir AssistantFlottant) */}
+        <div ref={setFenteAssistant} data-nr="m-assistant-fente" />
       </div>}
 
       {!grand && <div data-nr="m-cale" style={{ height: hautTete }} />}
 
       {/* Telephone : assistant de saisie, en carre flottant au-dessus de la barre du panier — absent tant que le build n'a pas d'adresse */}
       {!grand && ASSISTANT_ACTIF && <AssistantFlottant lang={lang} px={(n) => Math.round(n * 0.84 * k)} onLignes={appliquerAssistant} plats={PLATS_ASSISTANT} epuise={(id) => !!stock[id]?.sold_out}
-        style={{ position: "fixed", right: 12, bottom: "calc(92px + env(safe-area-inset-bottom))" }} />}
+        fente={fenteAssistant} style={{ position: "fixed", right: 12, bottom: "calc(92px + env(safe-area-inset-bottom))" }} />}
 
       {/* Telephone : les plats du rayon choisi, en tuiles. Un appui ajoute (ou ouvre les choix) ;
           une tuile deja commandee porte sa quantite et ses boutons − / +. */}
