@@ -2549,19 +2549,22 @@ function OrderPage() {
         <div style={{ background: DEGRADE, padding: "8px 10px", display: "flex", alignItems: "center", gap: 6, borderRadius: "0 0 20px 20px", borderBottom: "2px solid #8f0a1e" }}>
           <a href="#" data-nr="m-retour" aria-label={lang === "fr" ? "Retour" : "返回"} style={{ color: "white", textDecoration: "none", fontSize: 22, lineHeight: 1, minWidth: 36, minHeight: 40, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>←</a>
           <h1 style={{
-            fontSize: 18, fontWeight: 800, letterSpacing: -0.3, color: "white", margin: 0, flex: 1, minWidth: 0, whiteSpace: "nowrap",
+            fontSize: "clamp(15px, 4.4vw, 18px)", fontWeight: 800, letterSpacing: -0.3, color: "white", margin: 0, flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
           }}>{lang === "fr" ? "Commander" : "点餐"}</h1>
           <div data-nr="m-taille" role="group" aria-label={lang === "fr" ? "Taille du texte" : "字号"} style={{ display: "flex", background: "rgba(255,255,255,0.20)", borderRadius: 14, padding: 3, flexShrink: 0 }}>
             {[1, 2, 3].map(n => <button key={n} onClick={() => setTaille(n)} aria-pressed={taille === n} style={{
               border: "none", background: taille === n ? "white" : "transparent", color: taille === n ? ROUGE : "white",
               borderRadius: 11,
-              padding: "0 6px", minHeight: 36, minWidth: 34, fontSize: 12 + n * 2, fontWeight: 800, cursor: "pointer",
+              padding: "0 4px", minHeight: 36, minWidth: 30, fontSize: 12 + n * 2, fontWeight: 800, cursor: "pointer",
             }}>{["A", "A+", "A++"][n - 1]}</button>)}
           </div>
-          <button data-nr="m-langue" onClick={() => setLang(lang === "fr" ? "zh" : "fr")} style={{
-            background: "rgba(255,255,255,0.20)", border: "none", color: "white",
-            padding: "0 12px", minHeight: 42, borderRadius: 14, fontSize: 15, fontWeight: 800, cursor: "pointer", flexShrink: 0,
-          }}>{T.switchLang}</button>
+          {/* Les deux langues sont affichees ; celle en cours est en blanc. « m-langue » designe celle qu'on peut choisir. */}
+          <div data-nr="m-langues" role="group" aria-label={lang === "fr" ? "Langue" : "语言"} style={{ display: "flex", background: "rgba(255,255,255,0.20)", borderRadius: 14, padding: 3, flexShrink: 0 }}>
+            {[["fr", "FR"], ["zh", "中文"]].map(([code, nom]) => <button key={code} data-nr={lang === code ? "m-langue-active" : "m-langue"} data-langue={code} onClick={() => setLang(code)} aria-pressed={lang === code} style={{
+              border: "none", background: lang === code ? "white" : "transparent", color: lang === code ? ROUGE : "white",
+              borderRadius: 11, padding: "0 6px", minHeight: 36, minWidth: 30, fontSize: 14, fontWeight: 800, cursor: "pointer", fontFamily: "inherit",
+            }}>{nom}</button>)}
+          </div>
         </div>
         {modeComptoir && (
           <div style={{ textAlign: "center", padding: "6px 10px 0" }}>

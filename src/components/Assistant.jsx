@@ -316,8 +316,8 @@ export function AssistantFlottant({ lang, px, onLignes, style, largeur = 400, pl
       )}
       <button data-nr="assistant-bouton" onClick={() => setOuvert(o => !o)} className="nr-press"
         aria-expanded={ouvert} aria-label={lang === "zh" ? "打字点餐助手" : "Assistant : taper la commande"}
-        style={{ pointerEvents: "auto", width: 46, height: 46, borderRadius: 13, border: "none", cursor: "pointer", color: "#fff", fontFamily: "inherit", fontSize: ouvert ? 24 : 15, fontWeight: 800, lineHeight: 1, letterSpacing: 0.5, background: ouvert ? "#3a2a22" : "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)", boxShadow: "0 6px 16px rgba(200,16,46,0.35)" }}>
-        {ouvert ? "×" : "AI"}
+        style={{ pointerEvents: "auto", minWidth: 46, height: 46, padding: ouvert ? 0 : "0 12px", whiteSpace: "nowrap", borderRadius: 13, border: "none", cursor: "pointer", color: "#fff", fontFamily: "inherit", fontSize: ouvert ? 24 : 15, fontWeight: 800, lineHeight: 1, letterSpacing: 0.5, background: ouvert ? "#3a2a22" : "linear-gradient(135deg, #b80f2a 0%, #ec3b24 100%)", boxShadow: "0 6px 16px rgba(200,16,46,0.35)" }}>
+        {ouvert ? "×" : lang === "zh" ? "助手" : "Assistant"}
       </button>
     </div>
   );
